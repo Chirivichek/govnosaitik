@@ -5,7 +5,7 @@ import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { vtuberConfig } from '../../data/vtuberConfig';
 
 export function ContactsSection() {
-  const { email, managerTag } = vtuberConfig.contacts;
+  const { email} = vtuberConfig.contacts;
   const { copied, copy } = useCopyToClipboard();
 
   const handleCopy = async () => {
@@ -44,7 +44,7 @@ export function ContactsSection() {
           </div>
 
           <p className="mt-6 text-sm text-mist">
-            Менеджер проекта: <span className="font-semibold text-ink">{managerTag}</span>
+            Менеджер проекта: SunHui Vi Chai
           </p>
 
           <a

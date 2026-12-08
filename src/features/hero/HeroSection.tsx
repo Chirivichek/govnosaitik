@@ -70,10 +70,18 @@ export function HeroSection() {
         <div className="relative mx-auto w-full max-w-md lg:max-w-none">
           <div className="absolute -inset-8 rounded-[3rem] bg-gradient-to-br from-neon-violet/30 via-transparent to-neon-cyan/20 blur-2xl" />
           <div className="relative aspect-[16/9] animate-float rounded-3xl border border-neon-violet/30 bg-gradient-to-br from-neon-violet/30 via-void-800 to-neon-cyan/25 p-6 shadow-[0_0_80px_-20px_rgba(139,92,246,0.7)] backdrop-blur-xl sm:rounded-[2rem]">
-            <div className="flex h-full w-full flex-col items-center justify-center gap-4 text-center">
-              <p className="text-2xl font-bold text-white sm:text-3xl">{profile.avatarPlaceholder}</p>
-              <p className="text-sm text-mist">{profile.artPlaceholder}</p>
-            </div>
+            {profile.artImage ? (
+              <img
+                src={profile.artImage}
+                alt={`${profile.nickname} — арт`}
+                className="h-full w-full rounded-2xl object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-4 text-center">
+                <p className="text-2xl font-bold text-white sm:text-3xl">{profile.avatarPlaceholder}</p>
+                <p className="text-sm text-mist">{profile.artPlaceholder}</p>
+              </div>
+            )}
           </div>
         </div>
       </div>
