@@ -1,9 +1,11 @@
 import { CalendarDays } from 'lucide-react';
 import { GlassCard } from '../../components/GlassCard';
 import { SectionHeading } from '../../components/SectionHeading';
-import { weekDays, vtuberConfig } from '../../data/vtuberConfig';
+import { weekDays } from '../../data/vtuberConfig';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 export function ScheduleSection() {
+  const { schedule } = useSiteContent().config;
   const todayIndex = (new Date().getDay() + 6) % 7; // 0 = Понедельник
 
   return (
@@ -13,7 +15,7 @@ export function ScheduleSection() {
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {weekDays.map((day) => {
-            const entry = vtuberConfig.schedule.find((s) => s.day === day);
+            const entry = schedule.find((s) => s.day === day);
             const isToday = day === weekDays[todayIndex];
             const isOffline = entry?.status === 'offline';
 

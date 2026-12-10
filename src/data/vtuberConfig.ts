@@ -157,6 +157,6 @@ export const vtuberConfig: VTuberConfig = {
 
   contacts: {
     email: 'neromorwolfy@gmail.com',
-    managerTag: '#WolfPack_Manager',
+    managerTag: 'SunHui Vi Chai',
   },
 };

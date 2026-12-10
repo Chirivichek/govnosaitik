@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Menu, Twitch, X } from 'lucide-react';
-import { vtuberConfig } from '../data/vtuberConfig';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const navLinks = [
   { href: '#about', label: 'Обо мне' },
@@ -10,7 +10,7 @@ const navLinks = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
-  const { profile } = vtuberConfig;
+  const { profile } = useSiteContent().config;
 
   return (
     <header className="sticky top-0 z-50 border-b border-neon-violet/20 bg-void-900/60 backdrop-blur-xl">

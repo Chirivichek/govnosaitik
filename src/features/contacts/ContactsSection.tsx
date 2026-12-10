@@ -1,11 +1,13 @@
 import { Check, Copy, Mail, Send } from 'lucide-react';
 import { GlassCard } from '../../components/GlassCard';
 import { SectionHeading } from '../../components/SectionHeading';
+import { useSiteContent } from '../../context/SiteContentContext';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
-import { vtuberConfig } from '../../data/vtuberConfig';
 
 export function ContactsSection() {
-  const { email} = vtuberConfig.contacts;
+  const { contacts, socials } = useSiteContent().config;
+  const { email, managerTag } = contacts;
+  const telegram = socials.find((social) => social.id === 'telegram');
   const { copied, copy } = useCopyToClipboard();
 
   const handleCopy = async () => {
@@ -44,11 +46,13 @@ export function ContactsSection() {
           </div>
 
           <p className="mt-6 text-sm text-mist">
-            Менеджер проекта: SunHui Vi Chai
+            Менеджер проекта: <span className="font-semibold text-ink">{managerTag}</span>
           </p>
 
           <a
-            href="mailto:hello@neonwolfi.gg"
+            href={telegram?.url ?? `mailto:${email}`}
+            target="_blank"
+            rel="noopener noreferrer"
             className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-neon-cyan transition-colors hover:text-neon-fuchsia"
           >
             <Send className="h-4 w-4" />

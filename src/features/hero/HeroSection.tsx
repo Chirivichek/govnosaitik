@@ -1,5 +1,6 @@
 import { MessageCircle, Send, Twitch, Twitter, Youtube } from 'lucide-react';
-import { vtuberConfig, type SocialLink } from '../../data/vtuberConfig';
+import { type SocialLink } from '../../data/vtuberConfig';
+import { useSiteContent } from '../../context/SiteContentContext';
 
 const socialIcons: Record<SocialLink['icon'], typeof Twitch> = {
   twitch: Twitch,
@@ -10,7 +11,7 @@ const socialIcons: Record<SocialLink['icon'], typeof Twitch> = {
 };
 
 export function HeroSection() {
-  const { profile, socials } = vtuberConfig;
+  const { profile, socials } = useSiteContent().config;
   const twitch = socials.find((s) => s.id === 'twitch');
 
   return (

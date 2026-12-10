@@ -2,11 +2,11 @@ import { Check, Copy, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { GlassCard } from '../../components/GlassCard';
 import { SectionHeading } from '../../components/SectionHeading';
+import { useSiteContent } from '../../context/SiteContentContext';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
-import { vtuberConfig } from '../../data/vtuberConfig';
 
 export function AboutSection() {
-  const { about } = vtuberConfig;
+  const { about } = useSiteContent().config;
   const [copiedHashtag, setCopiedHashtag] = useState<string | null>(null);
   const { copied, copy } = useCopyToClipboard();
 
