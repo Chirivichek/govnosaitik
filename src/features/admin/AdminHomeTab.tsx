@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { FlaskConical, Radio } from 'lucide-react';
 import { GlassCard } from '../../components/GlassCard';
-import type { VTuberConfig } from '../../data/vtuberConfig';
+import type { TwitchSettings, VTuberConfig } from '../../data/vtuberConfig';
 import { inputClass, labelClass } from './formStyles';
 import { TagEditor } from './TagEditor';
 import { TextListEditor } from './TextListEditor';
@@ -47,6 +48,20 @@ export function AdminHomeTab({ draft, setDraft }: AdminHomeTabProps) {
       contacts: { ...current.contacts, [field]: value } as VTuberConfig['contacts'],
     }));
   };
+
+  const updateTwitch = (patch: Partial<TwitchSettings>) => {
+    setDraft((current) => ({
+      ...current,
+      twitch: {
+        channel: current.twitch?.channel ?? '',
+        forceLiveTest: current.twitch?.forceLiveTest ?? false,
+        liveAnnouncement: current.twitch?.liveAnnouncement ?? '',
+        ...patch,
+      },
+    }));
+  };
+
+  const forceLiveTest = draft.twitch?.forceLiveTest ?? false;
 
   const updateLore = (lore: string[]) => {
     setDraft((current) => ({ ...current, about: { ...current.about, lore } }));
@@ -118,6 +133,118 @@ export function AdminHomeTab({ draft, setDraft }: AdminHomeTabProps) {
               className={inputClass}
             />
           </label>
+        </div>
+      </GlassCard>
+
+      {/* Twitch и прямой эфир */}
+      <GlassCard>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="mb-2 flex items-center gap-2 text-xl font-bold text-white">
+              <Radio className="h-5 w-5 text-rose-400" />
+              Twitch и прямой эфир
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-mist">
+              Канал используется для встроенного плеера, чата и проверки статуса
+              LIVE. Если канал не указан, будет использован Twitch из плитки
+              соцсетей.
+            </p>
+          </div>
+          <span
+            className={[
+              'inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold',
+              forceLiveTest
+                ? 'border-rose-400/50 bg-rose-500/15 text-rose-200 shadow-[0_0_24px_-8px_rgba(244,63,94,0.9)]'
+                : 'border-white/10 bg-white/[0.04] text-mist',
+            ].join(' ')}
+          >
+            <span
+              className={[
+                'h-2 w-2 rounded-full',
+                forceLiveTest ? 'animate-pulse bg-rose-400' : 'bg-mist/60',
+              ].join(' ')}
+            />
+            {forceLiveTest ? 'LIVE включён' : 'LIVE выключен'}
+          </span>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className={labelClass}>Канал Twitch</span>
+            <input
+              value={draft.twitch?.channel ?? ''}
+              onChange={(event) => updateTwitch({ channel: event.target.value })}
+              placeholder="neromorwolfy"
+              className={inputClass}
+            />
+            <span className="mt-1.5 block text-xs text-mist/60">
+              Только логин канала, без https://www.twitch.tv/
+            </span>
+          </label>
+          <label className="block">
+            <span className={labelClass}>Текст LIVE-оповещения</span>
+            <input
+              value={draft.twitch?.liveAnnouncement ?? ''}
+              onChange={(event) => updateTwitch({ liveAnnouncement: event.target.value })}
+              placeholder="ЭФИР НАЧАЛСЯ! Залетаем на огонёк!"
+              className={inputClass}
+            />
+            <span className="mt-1.5 block text-xs text-mist/60">
+              Показывается в неоновом баннере под навбаром.
+            </span>
+          </label>
+        </div>
+
+        <div
+          className={[
+            'mt-5 flex flex-col gap-4 rounded-2xl border p-4 transition-colors sm:flex-row sm:items-center sm:justify-between',
+            forceLiveTest
+              ? 'border-rose-400/40 bg-rose-500/[0.08]'
+              : 'border-white/10 bg-white/[0.03]',
+          ].join(' ')}
+        >
+          <div className="flex items-start gap-3">
+            <span
+              className={[
+                'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border',
+                forceLiveTest
+                  ? 'border-rose-400/40 bg-rose-500/15 text-rose-300'
+                  : 'border-white/10 bg-white/[0.04] text-mist',
+              ].join(' ')}
+            >
+              <FlaskConical className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="font-semibold text-white">
+                Тестовый режим LIVE (имитировать прямой эфир)
+              </p>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-mist">
+                Включает LIVE-бейдж, баннер, эффекты на главной и статус эфира
+                без реального стрима. Не забудьте выключить после проверки.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={forceLiveTest}
+            aria-label="Тестовый режим LIVE"
+            onClick={() => updateTwitch({ forceLiveTest: !forceLiveTest })}
+            className={[
+              'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border p-1 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-void-900',
+              forceLiveTest
+                ? 'border-rose-400/70 bg-rose-500/80 shadow-[0_0_24px_-4px_rgba(244,63,94,0.9)]'
+                : 'border-white/15 bg-white/10',
+            ].join(' ')}
+          >
+            <span
+              className={[
+                'inline-block h-5 w-5 rounded-full shadow-sm transition-transform duration-300',
+                forceLiveTest ? 'translate-x-5 bg-white' : 'translate-x-0 bg-mist',
+              ].join(' ')}
+            />
+          </button>
         </div>
       </GlassCard>
 

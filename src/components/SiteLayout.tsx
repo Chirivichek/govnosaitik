@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router-dom';
 import { Settings2 } from 'lucide-react';
+import { LiveAlertBanner } from './LiveAlertBanner';
 import { Navbar } from './Navbar';
 
 /** Общий макет публичных страниц: верхний навбар + контент маршрута. */
@@ -7,6 +8,7 @@ export function SiteLayout() {
   return (
     <div className="relative min-h-screen overflow-x-clip">
       <Navbar />
+      <LiveAlertBanner />
       <main>
         <Outlet />
       </main>

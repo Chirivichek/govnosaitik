@@ -1,14 +1,27 @@
-import { ArrowUpRight, MessageSquare, Twitch } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ArrowUpRight,
+  Eye,
+  EyeOff,
+  MessageSquare,
+  Radio,
+  Twitch,
+} from 'lucide-react';
 import { GlassCard } from '../../components/GlassCard';
 import { SectionHeading } from '../../components/SectionHeading';
-import { useSiteContent } from '../../context/SiteContentContext';
+import { useTwitchLive } from '../../hooks/useTwitchLive';
 import { ScheduleSection } from '../schedule/ScheduleSection';
 
-const chatPlaceholders = ['w-3/4', 'w-2/3', 'w-4/5', 'w-1/2'];
-
 export function StreamPage() {
-  const { socials } = useSiteContent().config;
-  const twitch = socials.find((social) => social.id === 'twitch');
+  const { channel, forceLiveTest, isLive, uptime } = useTwitchLive();
+  const [showChat, setShowChat] = useState(true);
+
+  // Twitch требует, чтобы parent совпадал с текущим доменом страницы.
+  const hostname = window.location.hostname;
+  const parent = encodeURIComponent(hostname);
+  const playerSrc = `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${parent}&muted=false`;
+  const chatSrc = `https://www.twitch.tv/embed/${encodeURIComponent(channel)}/chat?parent=${parent}&darkpopout`;
+  const twitchChannelUrl = `https://www.twitch.tv/${encodeURIComponent(channel)}`;
 
   return (
     <>
@@ -16,83 +29,149 @@ export function StreamPage() {
         <div className="mx-auto max-w-6xl px-4">
           <SectionHeading eyebrow="Эфир" title="Стрим" accent="и расписание" />
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <GlassCard className="overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-                  Трансляция сейчас оффлайн
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span
+                className={[
+                  'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold',
+                  isLive
+                    ? 'live-badge border-rose-400/50 bg-rose-500/15 text-rose-200'
+                    : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
+                ].join(' ')}
+              >
+                <span
+                  className={[
+                    'h-2 w-2 rounded-full',
+                    isLive ? 'animate-pulse bg-rose-400' : 'bg-emerald-400',
+                  ].join(' ')}
+                />
+                {isLive ? 'В эфире' : 'Оффлайн'}
+              </span>
+
+              <span className="text-sm text-mist">
+                Канал{' '}
+                <a
+                  href={twitchChannelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-neon-cyan transition-colors hover:text-white"
+                >
+                  @{channel}
+                </a>
+              </span>
+
+              {isLive && forceLiveTest && (
+                <span className="rounded-full border border-neon-violet/40 bg-neon-violet/10 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-neon-fuchsia uppercase">
+                  тест
                 </span>
-                <span className="text-xs tracking-wider text-mist uppercase">
-                  Плеер и чат Twitch
+              )}
+
+              {isLive && uptime && (
+                <span
+                  className="max-w-full truncate text-xs text-mist/70 sm:max-w-md"
+                  title={uptime}
+                >
+                  {uptime}
                 </span>
-              </div>
+              )}
+            </div>
 
-              {/* TODO(Этап 2): встроить Twitch Player iframe и Twitch Chat. */}
-              <div className="relative mt-5 aspect-video overflow-hidden rounded-2xl border border-neon-violet/25 bg-gradient-to-br from-void-800 via-void-900 to-void-950">
-                <div className="pointer-events-none absolute -top-24 -left-16 h-64 w-64 rounded-full bg-neon-violet/20 blur-[90px]" />
-                <div className="pointer-events-none absolute -right-20 -bottom-24 h-64 w-64 rounded-full bg-neon-cyan/15 blur-[90px]" />
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowChat((current) => !current)}
+                aria-expanded={showChat}
+                aria-controls="twitch-chat-panel"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:border-neon-violet/50 hover:text-neon-fuchsia focus-visible:ring-2 focus-visible:ring-neon-violet/60 focus-visible:outline-none"
+              >
+                {showChat ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showChat ? 'Скрыть чат' : 'Показать чат'}
+              </button>
 
-                <div className="relative flex h-full flex-col items-center justify-center px-6 text-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-2xl border border-neon-violet/30 bg-neon-violet/15 text-neon-fuchsia shadow-[0_0_40px_-12px_rgba(139,92,246,0.8)]">
-                    <Twitch className="h-8 w-8" />
-                  </span>
-                  <h2 className="mt-5 text-xl font-bold text-white sm:text-2xl">
-                    Скоро здесь появится плеер Twitch
-                  </h2>
-                  <p className="mt-2 max-w-md text-sm leading-relaxed text-mist">
-                    Когда начнётся эфир, это место займёт прямой плеер. Пока можно
-                    посмотреть расписание ниже или открыть канал на Twitch.
-                  </p>
-
-                  {twitch && (
-                    <a
-                      href={twitch.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-6 inline-flex items-center gap-2 rounded-xl bg-neon-violet px-5 py-2.5 text-sm font-semibold text-white shadow-[0_0_32px_-8px_rgba(139,92,246,0.8)] transition-transform hover:scale-105"
-                    >
-                      Открыть Twitch
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <p className="mt-4 text-xs leading-relaxed text-mist/70">
-                Статус «оффлайн» пока статичен. На Этапе 2 сюда будет подключён реальный
-                статус стрима и встроенный плеер Twitch.
-              </p>
-            </GlassCard>
-
-            <GlassCard className="flex flex-col">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="flex items-center gap-2 font-bold text-white">
-                  <MessageSquare className="h-5 w-5 text-neon-cyan" />
-                  Чат Twitch
-                </h2>
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs font-medium text-mist">
-                  скоро
-                </span>
-              </div>
-
-              <div className="mt-5 flex flex-1 flex-col gap-3 rounded-2xl border border-white/5 bg-void-950/40 p-4">
-                {chatPlaceholders.map((width) => (
-                  <div
-                    key={width}
-                    className="space-y-2 rounded-xl border border-white/5 bg-white/[0.03] p-3"
-                  >
-                    <div className={`h-2.5 ${width} rounded-full bg-white/10`} />
-                    <div className="h-2 w-1/2 rounded-full bg-white/5" />
-                  </div>
-                ))}
-
-                <div className="mt-auto rounded-xl border border-neon-violet/20 bg-neon-violet/5 p-3 text-center text-xs leading-relaxed text-mist">
-                  Чат подключим вместе с плеером на Этапе 2.
-                </div>
-              </div>
-            </GlassCard>
+              <a
+                href={twitchChannelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-neon-violet/30 bg-neon-violet/10 px-3.5 py-2 text-sm font-medium text-neon-fuchsia transition-colors hover:border-neon-violet/60 hover:bg-neon-violet/20"
+              >
+                Открыть на Twitch
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
           </div>
+
+          <div
+            className={[
+              'grid gap-6',
+              showChat
+                ? 'lg:grid-cols-[minmax(0,7fr)_minmax(300px,3fr)]'
+                : 'grid-cols-1',
+            ].join(' ')}
+          >
+            <GlassCard className="overflow-hidden">
+              <div className="relative overflow-hidden rounded-2xl border border-neon-violet/25 bg-void-950 shadow-[0_0_50px_-20px_rgba(139,92,246,0.8)]">
+                <div className="aspect-video w-full">
+                  <iframe
+                    src={playerSrc}
+                    title={`Twitch-плеер канала ${channel}`}
+                    allow="autoplay; fullscreen"
+                    allowFullScreen
+                    className="h-full w-full border-0"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-mist/70">
+                <span className="inline-flex items-center gap-1.5">
+                  <Twitch className="h-3.5 w-3.5 text-neon-fuchsia" />
+                  Официальный плеер Twitch
+                </span>
+                <span>
+                  parent: <code className="text-neon-cyan">{hostname}</code>
+                </span>
+              </div>
+            </GlassCard>
+
+            {showChat && (
+              <GlassCard
+                id="twitch-chat-panel"
+                className="flex min-h-[480px] flex-col overflow-hidden"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="flex items-center gap-2 font-bold text-white">
+                    <MessageSquare className="h-5 w-5 text-neon-cyan" />
+                    Чат Twitch
+                  </h2>
+                  <span
+                    className={[
+                      'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase',
+                      isLive
+                        ? 'border-rose-400/40 bg-rose-500/10 text-rose-200'
+                        : 'border-white/10 bg-white/[0.04] text-mist',
+                    ].join(' ')}
+                  >
+                    <Radio className="h-3 w-3" />
+                    {isLive ? 'live' : 'offline'}
+                  </span>
+                </div>
+
+                <div className="mt-4 flex min-h-[420px] flex-1 overflow-hidden rounded-2xl border border-white/10 bg-void-950">
+                  <iframe
+                    id="twitch-chat-embed"
+                    src={chatSrc}
+                    title={`Twitch-чат канала ${channel}`}
+                    className="h-full w-full border-0"
+                  />
+                </div>
+              </GlassCard>
+            )}
+          </div>
+
+          <p className="mt-4 text-xs leading-relaxed text-mist/60">
+            Плеер и чат автоматически используют текущий домен в параметре{' '}
+            <code className="text-neon-cyan">parent</code>. Если трансляция не
+            загружается, проверьте логин канала в админке.
+          </p>
         </div>
       </section>
 

@@ -112,3 +112,82 @@ body {
   border-color: color-mix(in srgb, var(--social-color, #8b5cf6) 80%, white);
   box-shadow: 0 0 56px -14px var(--social-color, #8b5cf6);
 }
+
+/* LIVE-эффекты: пульс бейджа, переливающаяся рамка и кольцо вокруг арта. */
+@keyframes live-badge-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 18px -10px rgba(244, 63, 94, 0.8);
+  }
+  50% {
+    box-shadow: 0 0 34px -4px rgba(244, 63, 94, 0.95);
+  }
+}
+
+.live-badge {
+  animation: live-badge-glow 2.2s ease-in-out infinite;
+}
+
+@keyframes live-banner-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes live-banner-border {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 300% 50%;
+  }
+}
+
+.live-banner-border {
+  background-image: linear-gradient(
+    90deg,
+    rgba(244, 63, 94, 0.95),
+    rgba(232, 121, 249, 0.7),
+    rgba(34, 211, 238, 0.7),
+    rgba(244, 63, 94, 0.95)
+  );
+  background-size: 300% 100%;
+  animation:
+    live-banner-enter 0.45s ease-out both,
+    live-banner-border 5s linear infinite;
+}
+
+@keyframes live-ring-pulse {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(244, 63, 94, 0.42),
+      0 0 40px rgba(244, 63, 94, 0.45);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.015);
+    box-shadow:
+      0 0 0 10px rgba(244, 63, 94, 0),
+      0 0 72px rgba(244, 63, 94, 0.8);
+  }
+}
+
+.live-ring {
+  animation: live-ring-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-badge,
+  .live-banner-border,
+  .live-ring {
+    animation: none;
+  }
+}

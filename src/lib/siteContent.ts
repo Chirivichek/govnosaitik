@@ -5,6 +5,22 @@ const defaultSocialsById = new Map(
   vtuberConfig.socials.map((social) => [social.id, social]),
 );
 
+/** Достаёт логин канала из ссылки на Twitch, если он не задан отдельно. */
+function extractTwitchChannel(socials: VTuberConfig['socials']): string | null {
+  const twitchSocial = socials.find(
+    (social) => social.id === 'twitch' || social.icon === 'twitch',
+  );
+  if (!twitchSocial) return null;
+
+  try {
+    const url = new URL(twitchSocial.url);
+    const login = url.pathname.split('/').filter(Boolean)[0]?.replace(/^@/, '');
+    return login || null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Аккуратно склеивает данные из Supabase с дефолтными значениями.
  * Если в базе нет какого-то поля (или запись пустая) — подставляется
@@ -37,6 +53,22 @@ export function withFallback(partial?: Partial<VTuberConfig> | null): VTuberConf
     url: item.url ?? '',
   }));
 
+  // Старые сохранения не содержат twitch: берём канал из ссылки на Twitch
+  // и дополняем настройки значениями по умолчанию.
+  const defaultTwitch = vtuberConfig.twitch ?? { channel: 'monstercat' };
+  const socialTwitchChannel = extractTwitchChannel(socials);
+  const twitch = {
+    ...defaultTwitch,
+    ...(partial.twitch ?? {}),
+    channel:
+      partial.twitch?.channel?.trim() || socialTwitchChannel || defaultTwitch.channel,
+    forceLiveTest: partial.twitch?.forceLiveTest ?? defaultTwitch.forceLiveTest ?? false,
+    liveAnnouncement:
+      partial.twitch?.liveAnnouncement?.trim() ||
+      defaultTwitch.liveAnnouncement ||
+      'ЭФИР НАЧАЛСЯ! Залетаем на огонёк!',
+  };
+
   return {
     profile: { ...vtuberConfig.profile, ...(partial.profile ?? {}) },
     socials,
@@ -49,6 +81,7 @@ export function withFallback(partial?: Partial<VTuberConfig> | null): VTuberConf
     gallery,
     donations,
     contacts: { ...vtuberConfig.contacts, ...(partial.contacts ?? {}) },
+    twitch,
   };
 }
 

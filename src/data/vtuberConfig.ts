@@ -81,6 +81,15 @@ export interface ContactData {
   managerTag: string;
 }
 
+export interface TwitchSettings {
+  /** Логин канала Twitch без адреса сайта, например `neromorwolfy`. */
+  channel: string;
+  /** Принудительно включает режим LIVE для проверки эффектов из админки. */
+  forceLiveTest?: boolean;
+  /** Текст live-баннера на сайте. */
+  liveAnnouncement?: string;
+}
+
 export interface VTuberConfig {
   profile: Profile;
   socials: SocialLink[];
@@ -89,6 +98,7 @@ export interface VTuberConfig {
   gallery: GalleryItem[];
   donations: DonationPanel[];
   contacts: ContactData;
+  twitch?: TwitchSettings;
 }
 
 /** Порядок дней недели для сетки расписания. */
@@ -160,6 +170,13 @@ export const vtuberConfig: VTuberConfig = {
     //   icon: 'x',
     // },
   ],
+
+  twitch: {
+    // Логин канала берётся из ссылки Twitch выше. Изменить можно в админке.
+    channel: 'neromorwolfy',
+    forceLiveTest: false,
+    liveAnnouncement: 'ЭФИР НАЧАЛСЯ! Залетаем на огонёк!',
+  },
 
   about: {
     // ЛОР — тексты-заполнители: после подключения админ-панели их будет заполнять заказчик.
