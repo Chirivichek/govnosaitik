@@ -96,3 +96,19 @@ body {
     display: none;
   }
 }
+
+/* Плитки соцсетей: свечение и рамка наследуют фирменный цвет платформы. */
+.social-tile {
+  border-color: color-mix(in srgb, var(--social-color, #8b5cf6) 38%, transparent);
+  background-image: radial-gradient(
+    circle at 0% 0%,
+    color-mix(in srgb, var(--social-color, #8b5cf6) 16%, transparent),
+    transparent 58%
+  );
+  box-shadow: 0 0 44px -24px var(--social-color, #8b5cf6);
+}
+
+.social-tile:hover {
+  border-color: color-mix(in srgb, var(--social-color, #8b5cf6) 80%, white);
+  box-shadow: 0 0 56px -14px var(--social-color, #8b5cf6);
+}

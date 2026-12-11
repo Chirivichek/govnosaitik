@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Лесной сон — заглушка арта">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0e2a2a"/>
+      <stop offset="1" stop-color="#0a0616"/>
+    </linearGradient>
+    <radialGradient id="glow4" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fog4" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#efeaf9" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#efeaf9" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#efeaf9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg4)"/>
+  <circle cx="300" cy="620" r="380" fill="url(#glow4)"/>
+  <g fill="#22d3ee" fill-opacity="0.16">
+    <path d="M150 760 L250 330 L350 760 Z"/>
+    <path d="M330 760 L450 230 L570 760 Z"/>
+    <path d="M600 760 L720 290 L840 760 Z"/>
+    <path d="M840 760 L940 380 L1040 760 Z"/>
+  </g>
+  <g stroke="#a7f3d0" stroke-opacity="0.35" fill="none">
+    <path d="M250 330 L250 760"/>
+    <path d="M450 230 L450 760"/>
+    <path d="M720 290 L720 760"/>
+    <path d="M940 380 L940 760"/>
+  </g>
+  <rect x="0" y="600" width="1200" height="170" fill="url(#fog4)"/>
+  <circle cx="960" cy="210" r="46" fill="#efeaf9" opacity="0.85"/>
+  <text x="80" y="170" fill="#efeaf9" font-family="Inter, system-ui, sans-serif" font-size="72" font-weight="700">FOREST DREAM</text>
+  <text x="82" y="220" fill="#5eead4" font-family="Inter, system-ui, sans-serif" font-size="26" letter-spacing="8">NEROMORWOLFY</text>
+  <text x="80" y="830" fill="#a79fc2" font-family="Inter, system-ui, sans-serif" font-size="22" letter-spacing="5">ART PLACEHOLDER 04</text>
+</svg>

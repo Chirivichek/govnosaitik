@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Неоновый вой — заглушка арта">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#241648"/>
+      <stop offset="1" stop-color="#0a0616"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid1" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg1)"/>
+  <rect width="1200" height="900" fill="url(#grid1)"/>
+  <circle cx="890" cy="230" r="360" fill="url(#glow1)"/>
+  <g fill="none" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="2">
+    <circle cx="930" cy="260" r="190"/>
+    <circle cx="930" cy="260" r="250"/>
+    <circle cx="930" cy="260" r="310"/>
+  </g>
+  <g fill="#8b5cf6" fill-opacity="0.22">
+    <path d="M120 680 L330 410 L470 680 Z"/>
+    <path d="M310 720 L560 340 L760 720 Z"/>
+  </g>
+  <g fill="none" stroke="#e879f9" stroke-width="3" stroke-opacity="0.8">
+    <path d="M120 680 L330 410 L470 680 Z"/>
+    <path d="M310 720 L560 340 L760 720 Z"/>
+  </g>
+  <text x="80" y="170" fill="#efeaf9" font-family="Inter, system-ui, sans-serif" font-size="72" font-weight="700">NEON HOWL</text>
+  <text x="82" y="220" fill="#22d3ee" font-family="Inter, system-ui, sans-serif" font-size="26" letter-spacing="8">NEROMORWOLFY</text>
+  <text x="80" y="830" fill="#a79fc2" font-family="Inter, system-ui, sans-serif" font-size="22" letter-spacing="5">ART PLACEHOLDER 01</text>
+</svg>

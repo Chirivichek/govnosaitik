@@ -103,7 +103,7 @@ export function AdminPage() {
   return (
     <div className="relative min-h-screen overflow-x-clip">
       <header className="border-b border-neon-violet/20 bg-void-900/60 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-sm font-medium text-mist transition-colors hover:text-neon-cyan"
@@ -128,7 +128,7 @@ export function AdminPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-12">
+      <main className="mx-auto max-w-6xl px-4 py-12">
         {!isSupabaseConfigured ? (
           <GlassCard className="mx-auto max-w-2xl">
             <div className="flex items-center gap-3">

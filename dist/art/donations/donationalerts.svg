@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="DonationAlerts — поддержать стрим">
+  <defs>
+    <linearGradient id="da-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a1046"/>
+      <stop offset="0.55" stop-color="#170b2c"/>
+      <stop offset="1" stop-color="#0a0616"/>
+    </linearGradient>
+    <radialGradient id="da-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e879f9" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#e879f9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="da-heart" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0abfc"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <pattern id="da-grid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#ffffff" stroke-opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#da-bg)"/>
+  <rect width="1600" height="900" fill="url(#da-grid)"/>
+  <circle cx="1280" cy="220" r="430" fill="url(#da-glow)"/>
+
+  <g opacity="0.35" fill="none" stroke="#22d3ee" stroke-width="3">
+    <circle cx="1290" cy="250" r="170"/>
+    <circle cx="1290" cy="250" r="240"/>
+    <circle cx="1290" cy="250" r="310"/>
+  </g>
+
+  <g transform="translate(1290 250)">
+    <path d="M0 120 C-130 30 -150 -65 -70 -95 C-25 -112 0 -78 0 -48 C0 -78 25 -112 70 -95 C150 -65 130 30 0 120 Z" fill="url(#da-heart)" opacity="0.9"/>
+    <path d="M0 92 C-98 20 -112 -48 -55 -70 C-20 -83 0 -57 0 -35 C0 -57 20 -83 55 -70 C112 -48 98 20 0 92 Z" fill="#0a0616" opacity="0.25"/>
+  </g>
+
+  <g fill="#8b5cf6" opacity="0.18">
+    <path d="M120 760 L310 440 L500 760 Z"/>
+    <path d="M420 760 L590 520 L760 760 Z"/>
+  </g>
+
+  <text x="110" y="225" fill="#22d3ee" font-family="Inter, system-ui, sans-serif" font-size="30" letter-spacing="10">ПОДДЕРЖКА КАНАЛА</text>
+  <text x="105" y="365" fill="#efeaf9" font-family="Inter, system-ui, sans-serif" font-size="112" font-weight="800" letter-spacing="-2">DONATION</text>
+  <text x="105" y="475" fill="#e879f9" font-family="Inter, system-ui, sans-serif" font-size="112" font-weight="800" letter-spacing="-2">ALERTS</text>
+  <text x="110" y="580" fill="#a79fc2" font-family="Inter, system-ui, sans-serif" font-size="36">Поддержать стрим и новые эфиры</text>
+
+  <g transform="translate(110 690)">
+    <rect width="360" height="74" rx="37" fill="#8b5cf6" opacity="0.18" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="180" y="48" text-anchor="middle" fill="#efeaf9" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="700">ОТПРАВИТЬ ДОНАТ</text>
+  </g>
+
+  <text x="1490" y="850" text-anchor="end" fill="#a79fc2" font-family="Inter, system-ui, sans-serif" font-size="24" letter-spacing="6">NEROMORWOLFY</text>
+</svg>

@@ -1,6 +1,10 @@
 import { vtuberConfig, type VTuberConfig } from '../data/vtuberConfig';
 import { supabase } from './supabase';
 
+const defaultSocialsById = new Map(
+  vtuberConfig.socials.map((social) => [social.id, social]),
+);
+
 /**
  * Аккуратно склеивает данные из Supabase с дефолтными значениями.
  * Если в базе нет какого-то поля (или запись пустая) — подставляется
@@ -9,15 +13,41 @@ import { supabase } from './supabase';
 export function withFallback(partial?: Partial<VTuberConfig> | null): VTuberConfig {
   if (!partial) return vtuberConfig;
 
+  // Соцсети из старых сохранений могли не содержать поле description.
+  // Дополняем их дефолтами по id, чтобы UI не получал undefined.
+  const socials = (partial.socials ?? vtuberConfig.socials).map((social) => {
+    const defaults = defaultSocialsById.get(social.id);
+    const merged = { ...(defaults ?? social), ...social };
+    return { ...merged, description: merged.description ?? '' };
+  });
+
+  const gallery = (partial.gallery ?? vtuberConfig.gallery).map((item) => ({
+    ...item,
+    title: item.title ?? 'Без названия',
+    description: item.description ?? '',
+    imageUrl: item.imageUrl ?? '',
+  }));
+
+  // Старые сохранения не знают о донатах — подставляем моковые панели.
+  const donations = (partial.donations ?? vtuberConfig.donations).map((item) => ({
+    ...item,
+    title: item.title ?? 'Без названия',
+    description: item.description ?? '',
+    imageUrl: item.imageUrl ?? '',
+    url: item.url ?? '',
+  }));
+
   return {
     profile: { ...vtuberConfig.profile, ...(partial.profile ?? {}) },
-    socials: partial.socials ?? vtuberConfig.socials,
+    socials,
     about: {
       lore: partial.about?.lore ?? vtuberConfig.about.lore,
       facts: partial.about?.facts ?? vtuberConfig.about.facts,
       traits: { ...vtuberConfig.about.traits, ...(partial.about?.traits ?? {}) },
     },
     schedule: partial.schedule ?? vtuberConfig.schedule,
+    gallery,
+    donations,
     contacts: { ...vtuberConfig.contacts, ...(partial.contacts ?? {}) },
   };
 }

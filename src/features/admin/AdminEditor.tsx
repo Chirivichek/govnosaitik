@@ -1,14 +1,41 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Save, XCircle } from 'lucide-react';
-import { GlassCard } from '../../components/GlassCard';
+import {
+  CalendarDays,
+  CheckCircle2,
+  Heart,
+  Home,
+  Images,
+  Save,
+  Share2,
+  XCircle,
+  type LucideIcon,
+} from 'lucide-react';
 import { useSiteContent } from '../../context/SiteContentContext';
+import type {
+  DonationPanel,
+  GalleryItem,
+  SocialLink,
+  StreamEntry,
+  VTuberConfig,
+} from '../../data/vtuberConfig';
+import { getArtworkStoragePath, removeArtworkObjects } from '../../lib/artworks';
 import { describeSupabaseError, supabase } from '../../lib/supabase';
-import type { StreamEntry, VTuberConfig } from '../../data/vtuberConfig';
-import { inputClass, labelClass } from './formStyles';
-import { TagEditor } from './TagEditor';
-import { TextListEditor } from './TextListEditor';
+import { AdminDonationsTab } from './AdminDonationsTab';
+import { AdminGalleryTab } from './AdminGalleryTab';
+import { AdminHomeTab } from './AdminHomeTab';
+import { AdminScheduleTab } from './AdminScheduleTab';
+import { AdminSocialsTab } from './AdminSocialsTab';
+import type { AdminNotice } from './adminTypes';
 
-type Notice = { type: 'success' | 'error'; text: string } | null;
+type AdminTab = 'home' | 'gallery' | 'socials' | 'donations' | 'schedule';
+
+const adminTabs: Array<{ id: AdminTab; label: string; icon: LucideIcon }> = [
+  { id: 'home', label: 'Главная и Лор', icon: Home },
+  { id: 'gallery', label: 'Галерея артов', icon: Images },
+  { id: 'socials', label: 'Плитки соцсетей', icon: Share2 },
+  { id: 'donations', label: 'Донаты', icon: Heart },
+  { id: 'schedule', label: 'Расписание', icon: CalendarDays },
+];
 
 const saveButtonClass =
   'inline-flex items-center justify-center gap-2 rounded-xl bg-neon-violet px-5 py-2.5 font-semibold text-white shadow-[0_0_28px_-8px_rgba(139,92,246,0.8)] transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-60';
@@ -16,72 +43,96 @@ const saveButtonClass =
 export function AdminEditor() {
   const { config, refresh } = useSiteContent();
   const [draft, setDraft] = useState<VTuberConfig>(config);
+  const [activeTab, setActiveTab] = useState<AdminTab>('home');
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<Notice>(null);
+  const [notice, setNotice] = useState<AdminNotice>(null);
+  const [pendingArtworkRemovals, setPendingArtworkRemovals] = useState<string[]>([]);
 
   // Синхронизируем форму с контекстом (после загрузки из Supabase или сохранения).
   useEffect(() => {
     setDraft(config);
+    setPendingArtworkRemovals([]);
   }, [config]);
 
-  const setProfileField = (field: keyof VTuberConfig['profile'], value: string) => {
+  const handleGalleryChange = (gallery: GalleryItem[]) => {
+    setDraft((current) => ({ ...current, gallery }));
+  };
+
+  const handleGalleryAdd = (item: GalleryItem) => {
+    setDraft((current) => ({ ...current, gallery: [item, ...current.gallery] }));
+  };
+
+  const handleGalleryRemove = (item: GalleryItem) => {
+    const storagePath = getArtworkStoragePath(item.imageUrl);
+    const storageNotice = storagePath
+      ? ' Файл будет удалён из Storage после сохранения.'
+      : '';
+
+    if (!window.confirm(`Удалить арт «${item.title}»?${storageNotice}`)) return;
+
     setDraft((current) => ({
       ...current,
-      profile: { ...current.profile, [field]: value } as VTuberConfig['profile'],
+      gallery: current.gallery.filter((art) => art.id !== item.id),
     }));
+
+    if (storagePath) {
+      setPendingArtworkRemovals((current) =>
+        current.includes(storagePath) ? current : [...current, storagePath],
+      );
+    }
+
+    setNotice({
+      type: 'success',
+      text: 'Арт убран из списка. Нажмите «Сохранить изменения», чтобы применить правки.',
+    });
   };
 
-  const setTraitText = (field: 'debutDate' | 'birthday' | 'height' | 'fanName', value: string) => {
+  const handleSocialsChange = (socials: SocialLink[]) => {
+    setDraft((current) => ({ ...current, socials }));
+  };
+
+  const handleDonationUpdate = (id: string, patch: Partial<DonationPanel>) => {
     setDraft((current) => ({
       ...current,
-      about: {
-        ...current.about,
-        traits: { ...current.about.traits, [field]: value },
-      },
-    }));
-  };
-
-  const setTraitList = (field: 'favoriteGames' | 'hashtags', value: string[]) => {
-    setDraft((current) => ({
-      ...current,
-      about: {
-        ...current.about,
-        traits: { ...current.about.traits, [field]: value },
-      },
-    }));
-  };
-
-  const setContactField = (field: keyof VTuberConfig['contacts'], value: string) => {
-    setDraft((current) => ({
-      ...current,
-      contacts: { ...current.contacts, [field]: value } as VTuberConfig['contacts'],
-    }));
-  };
-
-  const updateLore = (lore: string[]) => {
-    setDraft((current) => ({ ...current, about: { ...current.about, lore } }));
-  };
-
-  const updateFacts = (facts: string[]) => {
-    setDraft((current) => ({ ...current, about: { ...current.about, facts } }));
-  };
-
-  const updateSocial = (id: string, url: string) => {
-    setDraft((current) => ({
-      ...current,
-      socials: current.socials.map((social) =>
-        social.id === id ? { ...social, url } : social,
+      donations: current.donations.map((donation) =>
+        donation.id === id ? { ...donation, ...patch } : donation,
       ),
     }));
   };
 
-  const updateSchedule = (index: number, patch: Partial<StreamEntry>) => {
+  const handleDonationAdd = (donation: DonationPanel) => {
+    setDraft((current) => ({ ...current, donations: [donation, ...current.donations] }));
+  };
+
+  const handleDonationRemove = (donation: DonationPanel) => {
+    const storagePath = getArtworkStoragePath(donation.imageUrl);
+    const storageNotice = storagePath
+      ? ' Файл баннера будет удалён из Storage после сохранения.'
+      : '';
+
+    if (!window.confirm(`Удалить донатную панель «${donation.title}»?${storageNotice}`)) {
+      return;
+    }
+
     setDraft((current) => ({
       ...current,
-      schedule: current.schedule.map((entry, itemIndex) =>
-        itemIndex === index ? { ...entry, ...patch } : entry,
-      ),
+      donations: current.donations.filter((item) => item.id !== donation.id),
     }));
+
+    if (storagePath) {
+      setPendingArtworkRemovals((current) =>
+        current.includes(storagePath) ? current : [...current, storagePath],
+      );
+    }
+
+    setNotice({
+      type: 'success',
+      text: 'Донатная панель убрана из списка. Нажмите «Сохранить изменения», чтобы применить правки.',
+    });
+  };
+
+  const handleScheduleChange = (schedule: StreamEntry[]) => {
+    setDraft((current) => ({ ...current, schedule }));
   };
 
   const handleSave = async () => {
@@ -103,11 +154,31 @@ export function AdminEditor() {
 
       if (error) throw error;
 
+      let storageCleanupError: string | null = null;
+
+      if (pendingArtworkRemovals.length > 0) {
+        try {
+          await removeArtworkObjects(pendingArtworkRemovals);
+        } catch (error) {
+          console.warn('[artworks] Не удалось удалить файлы из Storage:', error);
+          storageCleanupError = describeSupabaseError(error);
+        }
+      }
+
       await refresh();
-      setNotice({
-        type: 'success',
-        text: 'Изменения сохранены — они уже отображаются на главной странице.',
-      });
+      setPendingArtworkRemovals([]);
+
+      if (storageCleanupError) {
+        setNotice({
+          type: 'error',
+          text: `Контент сохранён, но файлы из Storage удалить не удалось: ${storageCleanupError}`,
+        });
+      } else {
+        setNotice({
+          type: 'success',
+          text: 'Все изменения сохранены — они уже отображаются на сайте.',
+        });
+      }
     } catch (error) {
       setNotice({ type: 'error', text: describeSupabaseError(error) });
     } finally {
@@ -121,14 +192,14 @@ export function AdminEditor() {
         event.preventDefault();
         void handleSave();
       }}
-      className="space-y-8 pb-16"
+      className="space-y-6 pb-16"
     >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-3xl font-bold text-white sm:text-4xl">Управление контентом</h1>
-          <p className="mt-2 text-sm text-mist">
-            Данные сохраняются в таблицу <span className="text-neon-cyan">site_content</span>{' '}
-            (id = 1). Изменения применяются к сайту сразу после сохранения.
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mist">
+            Вкладки переключают разделы формы, а сохранение записывает весь обновлённый
+            конфиг в таблицу <span className="text-neon-cyan">site_content</span> (id = 1).
           </p>
         </div>
         <button type="submit" disabled={saving} className={saveButtonClass}>
@@ -154,252 +225,86 @@ export function AdminEditor() {
         </div>
       )}
 
-      {/* Профиль */}
-      <GlassCard>
-        <h2 className="mb-5 text-xl font-bold text-white">Профиль</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className={labelClass}>Имя</span>
-            <input
-              value={draft.profile.name}
-              onChange={(event) => setProfileField('name', event.target.value)}
-              className={inputClass}
-            />
-          </label>
-          <label className="block">
-            <span className={labelClass}>Никнейм</span>
-            <input
-              value={draft.profile.nickname}
-              onChange={(event) => setProfileField('nickname', event.target.value)}
-              className={inputClass}
-            />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className={labelClass}>Слоган</span>
-            <input
-              value={draft.profile.slogan}
-              onChange={(event) => setProfileField('slogan', event.target.value)}
-              className={inputClass}
-            />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className={labelClass}>Приветствие на главной</span>
-            <textarea
-              value={draft.profile.greeting}
-              onChange={(event) => setProfileField('greeting', event.target.value)}
-              rows={3}
-              className={`${inputClass} resize-y leading-relaxed`}
-            />
-          </label>
-          <label className="block">
-            <span className={labelClass}>Путь к аватару</span>
-            <input
-              value={draft.profile.avatarImage}
-              onChange={(event) => setProfileField('avatarImage', event.target.value)}
-              placeholder="/art/avatar.png"
-              className={inputClass}
-            />
-          </label>
-          <label className="block">
-            <span className={labelClass}>Путь к арту 16:9</span>
-            <input
-              value={draft.profile.artImage}
-              onChange={(event) => setProfileField('artImage', event.target.value)}
-              placeholder="/art/hero.png"
-              className={inputClass}
-            />
-          </label>
-        </div>
-      </GlassCard>
+      {/* Вкладки */}
+      <div
+        role="tablist"
+        aria-label="Разделы админ-панели"
+        className="sticky top-3 z-20 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-void-950/90 p-1.5 backdrop-blur-xl sm:grid-cols-3 lg:grid-cols-5"
+      >
+        {adminTabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
 
-      {/* Лор */}
-      <GlassCard>
-        <h2 className="mb-2 text-xl font-bold text-white">Лор персонажа</h2>
-        <p className="mb-5 text-sm text-mist">Абзацы отображаются в секции «Обо мне».</p>
-        <TextListEditor
-          values={draft.about.lore}
-          onChange={updateLore}
-          addLabel="Добавить абзац"
-          placeholder="Текст абзаца лора"
-        />
-      </GlassCard>
-
-      {/* Факты */}
-      <GlassCard>
-        <h2 className="mb-2 text-xl font-bold text-white">Интересные факты</h2>
-        <p className="mb-5 text-sm text-mist">Список фактов с галочками на странице.</p>
-        <TextListEditor
-          values={draft.about.facts}
-          onChange={updateFacts}
-          addLabel="Добавить факт"
-          placeholder="Текст факта"
-          rows={2}
-        />
-      </GlassCard>
-
-      {/* Досье */}
-      <GlassCard>
-        <h2 className="mb-5 text-xl font-bold text-white">Досье персонажа</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className={labelClass}>Дата дебюта</span>
-            <input
-              value={draft.about.traits.debutDate}
-              onChange={(event) => setTraitText('debutDate', event.target.value)}
-              className={inputClass}
-            />
-          </label>
-          <label className="block">
-            <span className={labelClass}>День рождения</span>
-            <input
-              value={draft.about.traits.birthday}
-              onChange={(event) => setTraitText('birthday', event.target.value)}
-              className={inputClass}
-            />
-          </label>
-          <label className="block">
-            <span className={labelClass}>Рост</span>
-            <input
-              value={draft.about.traits.height}
-              onChange={(event) => setTraitText('height', event.target.value)}
-              className={inputClass}
-            />
-          </label>
-          <label className="block">
-            <span className={labelClass}>Фандом-имя</span>
-            <input
-              value={draft.about.traits.fanName}
-              onChange={(event) => setTraitText('fanName', event.target.value)}
-              className={inputClass}
-            />
-          </label>
-        </div>
-
-        <div className="mt-6">
-          <span className={labelClass}>Любимые игры</span>
-          <TagEditor
-            values={draft.about.traits.favoriteGames}
-            onChange={(values) => setTraitList('favoriteGames', values)}
-            placeholder="Название игры"
-          />
-        </div>
-
-        <div className="mt-6">
-          <span className={labelClass}>Хештеги для артов и клипов</span>
-          <TagEditor
-            values={draft.about.traits.hashtags}
-            onChange={(values) => setTraitList('hashtags', values)}
-            placeholder="#новый_тег"
-          />
-        </div>
-      </GlassCard>
-
-      {/* Платформы */}
-      <GlassCard>
-        <h2 className="mb-2 text-xl font-bold text-white">Ссылки на платформы</h2>
-        <p className="mb-5 text-sm text-mist">
-          Названия платформ фиксированы, ссылки можно менять.
-        </p>
-        <div className="space-y-3">
-          {draft.socials.map((social) => (
-            <div
-              key={social.id}
-              className="grid gap-2 sm:grid-cols-[140px_1fr] sm:items-center"
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={`admin-tab-${tab.id}`}
+              aria-selected={isActive}
+              aria-controls={`admin-panel-${tab.id}`}
+              onClick={() => {
+                setActiveTab(tab.id);
+                setNotice(null);
+              }}
+              className={[
+                'flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                isActive
+                  ? 'bg-neon-violet/20 text-white shadow-[inset_0_0_0_1px_rgba(139,92,246,0.4)]'
+                  : 'text-mist hover:bg-white/[0.04] hover:text-neon-cyan',
+              ].join(' ')}
             >
-              <span className="text-sm font-semibold text-ink">{social.name}</span>
-              <input
-                value={social.url}
-                onChange={(event) => updateSocial(social.id, event.target.value)}
-                placeholder="https://..."
-                aria-label={`Ссылка ${social.name}`}
-                className={inputClass}
-              />
-            </div>
-          ))}
-        </div>
-      </GlassCard>
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
 
-      {/* Расписание */}
-      <GlassCard>
-        <h2 className="mb-2 text-xl font-bold text-white">Расписание стримов</h2>
-        <p className="mb-5 text-sm text-mist">
-          Для выходного дня выберите статус «Офлайн» — карточка будет стилизована соответствующим образом.
-        </p>
-        <div className="space-y-3">
-          {draft.schedule.map((entry, index) => (
-            <div
-              key={entry.day}
-              className="grid gap-2 rounded-xl border border-white/5 bg-white/[0.02] p-3 sm:grid-cols-[120px_90px_1fr_1fr_150px] sm:items-center"
-            >
-              <span className="text-sm font-semibold text-ink">{entry.day}</span>
-              <input
-                value={entry.time}
-                onChange={(event) => updateSchedule(index, { time: event.target.value })}
-                placeholder="19:00"
-                aria-label={`Время: ${entry.day}`}
-                className={inputClass}
-              />
-              <input
-                value={entry.title}
-                onChange={(event) => updateSchedule(index, { title: event.target.value })}
-                placeholder="Название стрима"
-                aria-label={`Стрим: ${entry.day}`}
-                className={inputClass}
-              />
-              <input
-                value={entry.game}
-                onChange={(event) => updateSchedule(index, { game: event.target.value })}
-                placeholder="Игра / категория"
-                aria-label={`Игра: ${entry.day}`}
-                className={inputClass}
-              />
-              <select
-                value={entry.status}
-                onChange={(event) =>
-                  updateSchedule(index, {
-                    status: event.target.value as StreamEntry['status'],
-                  })
-                }
-                aria-label={`Статус: ${entry.day}`}
-                className={inputClass}
-              >
-                <option value="planned">Запланировано</option>
-                <option value="offline">Офлайн / выходной</option>
-              </select>
-            </div>
-          ))}
-        </div>
-      </GlassCard>
+      <div
+        role="tabpanel"
+        id={`admin-panel-${activeTab}`}
+        aria-labelledby={`admin-tab-${activeTab}`}
+      >
+        {activeTab === 'home' && <AdminHomeTab draft={draft} setDraft={setDraft} />}
 
-      {/* Контакты */}
-      <GlassCard>
-        <h2 className="mb-5 text-xl font-bold text-white">Контакты</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className={labelClass}>Email для сотрудничества</span>
-            <input
-              type="email"
-              value={draft.contacts.email}
-              onChange={(event) => setContactField('email', event.target.value)}
-              className={inputClass}
-            />
-          </label>
-          <label className="block">
-            <span className={labelClass}>Тег / имя менеджера</span>
-            <input
-              value={draft.contacts.managerTag}
-              onChange={(event) => setContactField('managerTag', event.target.value)}
-              className={inputClass}
-            />
-          </label>
-        </div>
-      </GlassCard>
+        {activeTab === 'gallery' && (
+          <AdminGalleryTab
+            items={draft.gallery}
+            onChange={handleGalleryChange}
+            onAdd={handleGalleryAdd}
+            onRemove={handleGalleryRemove}
+            onNotice={setNotice}
+          />
+        )}
 
-      <div className="flex justify-end">
+        {activeTab === 'socials' && (
+          <AdminSocialsTab socials={draft.socials} onChange={handleSocialsChange} />
+        )}
+
+        {activeTab === 'donations' && (
+          <AdminDonationsTab
+            donations={draft.donations}
+            onUpdate={handleDonationUpdate}
+            onAdd={handleDonationAdd}
+            onRemove={handleDonationRemove}
+            onNotice={setNotice}
+          />
+        )}
+
+        {activeTab === 'schedule' && (
+          <AdminScheduleTab schedule={draft.schedule} onChange={handleScheduleChange} />
+        )}
+      </div>
+
+      <div className="flex flex-col items-end gap-2">
         <button type="submit" disabled={saving} className={saveButtonClass}>
           <Save className="h-4 w-4" />
           {saving ? 'Сохранение…' : 'Сохранить изменения'}
         </button>
+        <p className="text-xs text-mist/70">
+          Сохраняются изменения из всех вкладок сразу.
+        </p>
       </div>
     </form>
   );

@@ -1,14 +1,5 @@
-import { MessageCircle, Send, Twitch, Twitter, Youtube } from 'lucide-react';
-import { type SocialLink } from '../../data/vtuberConfig';
+import { Twitch } from 'lucide-react';
 import { useSiteContent } from '../../context/SiteContentContext';
-
-const socialIcons: Record<SocialLink['icon'], typeof Twitch> = {
-  twitch: Twitch,
-  youtube: Youtube,
-  telegram: Send,
-  discord: MessageCircle,
-  x: Twitter,
-};
 
 export function HeroSection() {
   const { profile, socials } = useSiteContent().config;
@@ -35,36 +26,17 @@ export function HeroSection() {
           <p className="max-w-xl text-lg leading-relaxed text-mist">{profile.slogan}</p>
           <p className="max-w-xl text-base leading-relaxed text-mist">{profile.greeting}</p>
 
-          <div className="mt-2 flex flex-wrap items-center gap-4">
+          {twitch && (
             <a
-              href={twitch?.url}
+              href={twitch.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-neon-violet px-6 py-3 font-semibold text-white shadow-[0_0_32px_-6px_rgba(139,92,246,0.8)] transition-transform hover:scale-105"
+              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-neon-violet px-6 py-3 font-semibold text-white shadow-[0_0_32px_-6px_rgba(139,92,246,0.8)] transition-transform hover:scale-105"
             >
               <Twitch className="h-5 w-5" />
               Смотреть на Twitch
             </a>
-            <div className="flex items-center gap-3">
-              {socials.map((social) => {
-                const Icon = socialIcons[social.icon];
-                return (
-                  <a
-                    key={social.id}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={social.name}
-                    aria-label={social.name}
-                    style={{ color: social.color }}
-                    className="rounded-full border border-white/10 bg-white/[0.04] p-3 backdrop-blur transition-all hover:scale-110 hover:border-white/30"
-                  >
-                    <Icon className="h-5 w-5" />
-                  </a>
-                );
-              })}
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Арт персонажа / placeholder */}

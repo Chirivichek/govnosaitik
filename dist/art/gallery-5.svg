@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Полночный чай — заглушка арта">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b1730"/>
+      <stop offset="1" stop-color="#0a0616"/>
+    </linearGradient>
+    <radialGradient id="glow5" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fbbf24" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="window5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#312e81"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg5)"/>
+  <rect x="670" y="130" width="380" height="420" rx="24" fill="url(#window5)" stroke="#f472b6" stroke-opacity="0.4" stroke-width="3"/>
+  <circle cx="880" cy="250" r="70" fill="#efeaf9" opacity="0.8"/>
+  <circle cx="880" cy="620" r="330" fill="url(#glow5)"/>
+  <ellipse cx="360" cy="690" rx="280" ry="70" fill="#1a0f33" opacity="0.8"/>
+  <path d="M250 450 L470 450 L430 690 L290 690 Z" fill="#241648" stroke="#fbbf24" stroke-opacity="0.55" stroke-width="3"/>
+  <path d="M470 500 Q580 560 470 650" fill="none" stroke="#fbbf24" stroke-opacity="0.55" stroke-width="14"/>
+  <path d="M320 380 Q340 300 300 250" fill="none" stroke="#f472b6" stroke-opacity="0.5" stroke-width="6"/>
+  <path d="M390 380 Q410 280 370 220" fill="none" stroke="#f472b6" stroke-opacity="0.35" stroke-width="6"/>
+  <text x="80" y="170" fill="#efeaf9" font-family="Inter, system-ui, sans-serif" font-size="72" font-weight="700">MIDNIGHT TEA</text>
+  <text x="82" y="220" fill="#fbbf24" font-family="Inter, system-ui, sans-serif" font-size="26" letter-spacing="8">NEROMORWOLFY</text>
+  <text x="80" y="830" fill="#a79fc2" font-family="Inter, system-ui, sans-serif" font-size="22" letter-spacing="5">ART PLACEHOLDER 05</text>
+</svg>

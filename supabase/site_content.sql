@@ -63,3 +63,55 @@ create trigger site_content_set_updated_at
 insert into public.site_content (id, data)
 values (1, '{}'::jsonb)
 on conflict (id) do nothing;
+
+-- ============================================================
+-- Storage: публичный бакет artworks для галереи и баннеров донатов
+-- ============================================================
+
+insert into storage.buckets (id, name, public)
+values ('artworks', 'artworks', true)
+on conflict (id) do update set public = excluded.public;
+
+-- Публичное чтение картинок галереи и баннеров донатов.
+drop policy if exists "artworks_public_read" on storage.objects;
+create policy "artworks_public_read"
+  on storage.objects
+  for select
+  using (bucket_id = 'artworks');
+
+-- Загрузка новых артов только авторизованным администраторам.
+drop policy if exists "artworks_admin_insert" on storage.objects;
+create policy "artworks_admin_insert"
+  on storage.objects
+  for insert
+  to authenticated
+  with check (
+    bucket_id = 'artworks'
+    and (auth.jwt() ->> 'email') in ('uuu227529@gmail.com')
+  );
+
+-- Обновление файлов (если понадобится замена изображения).
+drop policy if exists "artworks_admin_update" on storage.objects;
+create policy "artworks_admin_update"
+  on storage.objects
+  for update
+  to authenticated
+  using (
+    bucket_id = 'artworks'
+    and (auth.jwt() ->> 'email') in ('uuu227529@gmail.com')
+  )
+  with check (
+    bucket_id = 'artworks'
+    and (auth.jwt() ->> 'email') in ('uuu227529@gmail.com')
+  );
+
+-- Удаление артов из Storage.
+drop policy if exists "artworks_admin_delete" on storage.objects;
+create policy "artworks_admin_delete"
+  on storage.objects
+  for delete
+  to authenticated
+  using (
+    bucket_id = 'artworks'
+    and (auth.jwt() ->> 'email') in ('uuu227529@gmail.com')
+  );

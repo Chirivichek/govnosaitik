@@ -27,7 +27,12 @@ export function describeSupabaseError(error: unknown): string {
     return 'Неизвестная ошибка. Попробуйте ещё раз.';
   }
 
-  const err = error as { message?: string; code?: string; status?: number };
+  const err = error as {
+    message?: string;
+    code?: string;
+    status?: number;
+    statusCode?: number;
+  };
   const message = err.message ?? '';
   const lower = message.toLowerCase();
 
@@ -35,9 +40,22 @@ export function describeSupabaseError(error: unknown): string {
     err.code === '42501' ||
     lower.includes('row-level security') ||
     lower.includes('permission denied') ||
-    err.status === 403
+    err.status === 403 ||
+    err.statusCode === 403
   ) {
-    return 'Нет прав доступа. Войдите под аккаунтом администратора, чей email добавлен в RLS-политики таблицы site_content.';
+    return 'Нет прав доступа. Войдите под аккаунтом администратора, чей email добавлен в RLS-политики Supabase.';
+  }
+
+  if (lower.includes('bucket not found')) {
+    return 'Бакет artworks не найден. Создайте публичный бакет artworks в Supabase Storage и выполните политики из frontend/supabase/site_content.sql.';
+  }
+
+  if (lower.includes('payload too large') || lower.includes('maximum allowed size')) {
+    return 'Файл слишком большой для Supabase Storage. Уменьшите изображение и попробуйте снова.';
+  }
+
+  if (lower.includes('mime type') || lower.includes('invalid mime')) {
+    return 'Этот тип файла не разрешён в Storage. Загрузите PNG, JPG, WebP, GIF или AVIF.';
   }
 
   return message || 'Не удалось сохранить данные. Попробуйте ещё раз.';

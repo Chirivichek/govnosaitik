@@ -1,10 +1,18 @@
 /** Тип иконки соцсети (маппится на lucide-react в UI). */
-export type SocialIconType = 'twitch' | 'youtube' | 'telegram' | 'discord' | 'x';
+export type SocialIconType =
+  | 'twitch'
+  | 'youtube'
+  | 'telegram'
+  | 'discord'
+  | 'x'
+  | 'globe';
 
 export interface SocialLink {
   id: string;
   name: string;
   url: string;
+  /** Развёрнутое описание контента, который выходит на платформе. */
+  description: string;
   /** Цвет акцента для иконки/обводки. */
   color: string;
   icon: SocialIconType;
@@ -21,6 +29,26 @@ export interface Profile {
   avatarImage: string;
   /** Путь к основному арту 16:9. */
   artImage: string;
+}
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  description: string;
+  /** Публичный URL изображения (локальный /art/... или Supabase Storage). */
+  imageUrl: string;
+}
+
+export interface DonationPanel {
+  id: string;
+  title: string;
+  description: string;
+  /** Баннер панели: локальный /art/... или публичный URL Supabase Storage. */
+  imageUrl: string;
+  /** Внешняя ссылка на страницу поддержки. */
+  url: string;
+  /** Необязательная метка: «Основной», «Подписка», «Подарки» и т.п. */
+  badge?: string;
 }
 
 export interface CharacterTraits {
@@ -58,6 +86,8 @@ export interface VTuberConfig {
   socials: SocialLink[];
   about: AboutData;
   schedule: StreamEntry[];
+  gallery: GalleryItem[];
+  donations: DonationPanel[];
   contacts: ContactData;
 }
 
@@ -90,6 +120,8 @@ export const vtuberConfig: VTuberConfig = {
       id: 'twitch',
       name: 'Twitch',
       url: 'https://www.twitch.tv/neromorwolfy',
+      description:
+        'Прямые эфиры с играми, лор-миссиями и челленджами. Здесь можно застать живое общение с чатом и неожиданные повороты сюжета.',
       color: '#9146ff',
       icon: 'twitch',
     },
@@ -97,6 +129,8 @@ export const vtuberConfig: VTuberConfig = {
       id: 'youtube',
       name: 'YouTube',
       url: 'https://www.youtube.com/@neromorgaming517',
+      description:
+        'Записи прошедших стримов, нарезки лучших моментов и редкие видеоформаты — всё, что хочется пересмотреть.',
       color: '#ff4e45',
       icon: 'youtube',
     },
@@ -104,6 +138,8 @@ export const vtuberConfig: VTuberConfig = {
       id: 'telegram',
       name: 'Telegram',
       url: 'https://t.me/neromorik',
+      description:
+        'Анонсы эфиров, закулисье, свежие арты и короткие новости проекта. Самый быстрый способ ничего не пропустить.',
       color: '#38bdf8',
       icon: 'telegram',
     },
@@ -111,6 +147,7 @@ export const vtuberConfig: VTuberConfig = {
     //   id: 'discord',
     //   name: 'Discord',
     //   url: 'https://discord.gg/',
+    //   description: 'Комьюнити-сервер с анонсами, тикетами и общением вне эфиров.',
     //   color: '#5865f2',
     //   icon: 'discord',
     // },
@@ -118,22 +155,23 @@ export const vtuberConfig: VTuberConfig = {
     //   id: 'x',
     //   name: 'X / Twitter',
     //   url: 'https://x.com/',
+    //   description: 'Короткие новости, репосты артов и мгновенные апдейты.',
     //   color: '#e7e9ea',
     //   icon: 'x',
     // },
   ],
 
   about: {
-    // ЛОР — тексты-заполнительны: после подключения админ-панели их будет заполнять заказчик.
+    // ЛОР — тексты-заполнители: после подключения админ-панели их будет заполнять заказчик.
     lore: [
       'ЗДЕСЬ ДОЛЖНА БЫТЬ ПЕРВАЯ ЧАСТЬ ЛОРА ПЕРСОНАЖА: полное описание персонажа, его истории и мотивации.',
       'ЗДЕСЬ ДОЛЖНА БЫТЬ ВТОРАЯ ЧАСТЬ ЛОРА ПЕРСОНАЖА: продолжение истории, ключевые события и характеры.',
       'ЗДЕСЬ ДОЛЖНА БЫТЬ ТРЕТЬЯ ЧАСТЬ ЛОРА ПЕРСОНАЖА: развитие сюжета, трансформации и будущие планы.',
     ],
     facts: [
-      'ЗДЕСЬ ДОЛЖНА БЫТЬ ПЕРВЫЙ ИНТЕРЕСНЫЙ ФАКТ О ПЕРСОНАЖЕ.',
-      'ЗДЕСЬ ДОЛЖНА БЫТЬ ВТОРОЙ ИНТЕРЕСНЫЙ ФАКТ О ПЕРСОНАЖЕ.',
-      'ЗДЕСЬ ДОЛЖНА БЫТЬ ТРЕТИЙ ИНТЕРЕСНЫЙ ФАКТ О ПЕРСОНАЖЕ.',
+      'ЗДЕСЬ ДОЛЖЕН БЫТЬ ПЕРВЫЙ ИНТЕРЕСНЫЙ ФАКТ О ПЕРСОНАЖЕ.',
+      'ЗДЕСЬ ДОЛЖЕН БЫТЬ ВТОРОЙ ИНТЕРЕСНЫЙ ФАКТ О ПЕРСОНАЖЕ.',
+      'ЗДЕСЬ ДОЛЖЕН БЫТЬ ТРЕТИЙ ИНТЕРЕСНЫЙ ФАКТ О ПЕРСОНАЖЕ.',
     ],
     traits: {
       debutDate: '14.02.2025',
@@ -144,6 +182,75 @@ export const vtuberConfig: VTuberConfig = {
       hashtags: ['#НеонВолчица', '#NeonWolf', '#ЛикующийХаос'],
     },
   },
+
+  gallery: [
+    {
+      id: 'neon-howl',
+      title: 'Неоновый вой',
+      description: 'Портрет героини в свете ночного города.',
+      imageUrl: '/art/gallery-1.svg',
+    },
+    {
+      id: 'moon-shards',
+      title: 'Осколки луны',
+      description: 'Этюд с холодным светом и звёздной пылью.',
+      imageUrl: '/art/gallery-2.svg',
+    },
+    {
+      id: 'cyber-hunt',
+      title: 'Кибер-охота',
+      description: 'Динамичная сцена погони по неоновым крышам.',
+      imageUrl: '/art/gallery-3.svg',
+    },
+    {
+      id: 'forest-dream',
+      title: 'Лесной сон',
+      description: 'Тихая иллюстрация с туманом и тёплыми огнями.',
+      imageUrl: '/art/gallery-4.svg',
+    },
+    {
+      id: 'midnight-tea',
+      title: 'Полночный чай',
+      description: 'Уютный арт с любимыми напитками и мягким светом.',
+      imageUrl: '/art/gallery-5.svg',
+    },
+    {
+      id: 'system-glitch',
+      title: 'Глитч в системе',
+      description: 'Экспериментальный арт с цифровыми искажениями.',
+      imageUrl: '/art/gallery-6.svg',
+    },
+  ],
+
+  donations: [
+    {
+      id: 'donationalerts',
+      title: 'DonationAlerts — Поддержать стрим',
+      description:
+        'Донат на развитие канала и новые эфиры. В сообщении можно указать тему для озвучки — прочитаю её на ближайшем стриме.',
+      imageUrl: '/art/donations/donationalerts.svg',
+      url: 'https://www.donationalerts.com/r/neromorwolfy',
+      badge: 'Основной',
+    },
+    {
+      id: 'boosty',
+      title: 'Boosty — Эксклюзивный контент и арты',
+      description:
+        'Подписка открывает эксклюзивные арты, закулисье, ранний доступ к контенту и тёплые посты для своих.',
+      imageUrl: '/art/donations/boosty.svg',
+      url: 'https://boosty.to/neromorwolfy',
+      badge: 'Подписка',
+    },
+    {
+      id: 'wishlist',
+      title: 'Wishlist / Подарки',
+      description:
+        'Подарить что-то из вишлиста: игры, девайсы или милые вещи для стрим-румы. Каждому подарку я очень радуюсь!',
+      imageUrl: '/art/donations/wishlist.svg',
+      url: 'https://throne.com/neromorwolfy',
+      badge: 'Подарки',
+    },
+  ],
 
   schedule: [
     { day: 'Понедельник', time: '19:00', title: 'Ночной город', game: 'Minecraft', status: 'planned' },

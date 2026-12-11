@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Boosty — эксклюзивный контент и арты">
+  <defs>
+    <linearGradient id="bo-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b1730"/>
+      <stop offset="0.55" stop-color="#1f0d25"/>
+      <stop offset="1" stop-color="#0a0616"/>
+    </linearGradient>
+    <radialGradient id="bo-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fb923c" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#fb923c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bo-card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bo-bg)"/>
+  <circle cx="1310" cy="230" r="430" fill="url(#bo-glow)"/>
+
+  <g transform="translate(1050 235) rotate(-8)">
+    <rect width="430" height="310" rx="32" fill="#0a0616" opacity="0.55" stroke="#f472b6" stroke-opacity="0.55" stroke-width="3"/>
+    <rect x="28" y="28" width="374" height="190" rx="20" fill="url(#bo-card)" opacity="0.85"/>
+    <circle cx="92" cy="88" r="34" fill="#0a0616" opacity="0.35"/>
+    <path d="M50 205 Q145 125 235 185 T405 150 L405 218 L50 218 Z" fill="#0a0616" opacity="0.35"/>
+    <rect x="28" y="246" width="240" height="16" rx="8" fill="#efeaf9" opacity="0.85"/>
+    <rect x="28" y="274" width="160" height="10" rx="5" fill="#efeaf9" opacity="0.4"/>
+  </g>
+
+  <g fill="#fb923c" opacity="0.6">
+    <circle cx="1010" cy="660" r="9"/>
+    <circle cx="1100" cy="700" r="6"/>
+    <circle cx="940" cy="730" r="7"/>
+    <circle cx="1450" cy="640" r="8"/>
+    <circle cx="1370" cy="720" r="5"/>
+  </g>
+
+  <text x="110" y="225" fill="#fbbf24" font-family="Inter, system-ui, sans-serif" font-size="30" letter-spacing="10">ЭКСКЛЮЗИВНЫЙ КОНТЕНТ</text>
+  <text x="105" y="365" fill="#efeaf9" font-family="Inter, system-ui, sans-serif" font-size="136" font-weight="800" letter-spacing="-4">BOOSTY</text>
+  <text x="110" y="470" fill="#f472b6" font-family="Inter, system-ui, sans-serif" font-size="40" font-weight="700">Арты, закулисье и ранний доступ</text>
+  <text x="110" y="535" fill="#a79fc2" font-family="Inter, system-ui, sans-serif" font-size="30">Подписка для тех, кто хочет большего</text>
+
+  <g transform="translate(110 640)">
+    <rect width="410" height="74" rx="37" fill="#f472b6" opacity="0.16" stroke="#f472b6" stroke-width="2"/>
+    <text x="205" y="48" text-anchor="middle" fill="#efeaf9" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="700">ОФОРМИТЬ ПОДПИСКУ</text>
+  </g>
+
+  <text x="1490" y="850" text-anchor="end" fill="#a79fc2" font-family="Inter, system-ui, sans-serif" font-size="24" letter-spacing="6">NEROMORWOLFY</text>
+</svg>

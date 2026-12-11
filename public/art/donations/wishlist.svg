@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Wishlist — подарки для стрим-румы">
+  <defs>
+    <linearGradient id="wi-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#072b2b"/>
+      <stop offset="0.55" stop-color="#0c1b2b"/>
+      <stop offset="1" stop-color="#0a0616"/>
+    </linearGradient>
+    <radialGradient id="wi-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wi-gift" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#wi-bg)"/>
+  <circle cx="1280" cy="260" r="430" fill="url(#wi-glow)"/>
+
+  <g stroke="#5eead4" stroke-opacity="0.18" stroke-width="2" fill="none">
+    <path d="M980 120 L1500 120 L1500 720 L980 720 Z"/>
+    <path d="M1080 190 L1400 650"/>
+    <path d="M1400 190 L1080 650"/>
+  </g>
+
+  <g transform="translate(1180 240)">
+    <rect x="0" y="85" width="300" height="210" rx="26" fill="url(#wi-gift)" opacity="0.9"/>
+    <rect x="-26" y="55" width="352" height="72" rx="20" fill="#efeaf9" opacity="0.92"/>
+    <rect x="125" y="55" width="50" height="240" fill="#0a0616" opacity="0.28"/>
+    <path d="M150 56 C85 -20 10 0 48 52 C72 84 118 77 150 56 Z" fill="#5eead4" opacity="0.95"/>
+    <path d="M150 56 C215 -20 290 0 252 52 C228 84 182 77 150 56 Z" fill="#22d3ee" opacity="0.95"/>
+  </g>
+
+  <g fill="#22d3ee" opacity="0.55">
+    <path d="M1050 700 L1085 620 L1120 700 Z"/>
+    <path d="M1140 720 L1170 655 L1200 720 Z"/>
+    <path d="M1430 690 L1455 635 L1480 690 Z"/>
+  </g>
+
+  <text x="110" y="225" fill="#5eead4" font-family="Inter, system-ui, sans-serif" font-size="30" letter-spacing="10">ПОДАРКИ ДЛЯ СТРИМ-РУМЫ</text>
+  <text x="105" y="365" fill="#efeaf9" font-family="Inter, system-ui, sans-serif" font-size="136" font-weight="800" letter-spacing="-4">WISHLIST</text>
+  <text x="110" y="470" fill="#22d3ee" font-family="Inter, system-ui, sans-serif" font-size="40" font-weight="700">Игры, девайсы и уютные мелочи</text>
+  <text x="110" y="535" fill="#a79fc2" font-family="Inter, system-ui, sans-serif" font-size="30">Каждому подарку я очень радуюсь</text>
+
+  <g transform="translate(110 640)">
+    <rect width="400" height="74" rx="37" fill="#22d3ee" opacity="0.14" stroke="#22d3ee" stroke-width="2"/>
+    <text x="200" y="48" text-anchor="middle" fill="#efeaf9" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="700">ОТКРЫТЬ ВИШЛИСТ</text>
+  </g>
+
+  <text x="1490" y="850" text-anchor="end" fill="#a79fc2" font-family="Inter, system-ui, sans-serif" font-size="24" letter-spacing="6">NEROMORWOLFY</text>
+</svg>
