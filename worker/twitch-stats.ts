@@ -7,7 +7,6 @@
  */
 
 import {
-  getTwitchCredentials,
   twitchHelixGet,
   type TwitchApiEnv,
   type TwitchCredentials,
@@ -235,14 +234,42 @@ async function resolveGameNames(
   return names;
 }
 
+/**
+ * Читает секреты Twitch прямо из `env` Worker-а в этом обработчике.
+ *
+ * Значения приводятся к строке и обрезаются: binding-и Cloudflare могут
+ * прийти не строкой (например, plain vars из wrangler-конфига), и вызов
+ * `.trim()` на нестроке бросал TypeError ещё до try/catch. Отсутствие
+ * самого `env` тоже не должно ронять обработчик.
+ */
+function getStatsCredentials(env: TwitchApiEnv | undefined): TwitchCredentials | null {
+  const read = (value: unknown): string => {
+    if (typeof value === 'string') return value.trim();
+    if (typeof value === 'number' || typeof value === 'bigint') {
+      return String(value).trim();
+    }
+    return '';
+  };
+
+  const clientId = read(env?.TWITCH_CLIENT_ID);
+  const clientSecret = read(env?.TWITCH_CLIENT_SECRET);
+
+  if (!clientId || !clientSecret) return null;
+  return { clientId, clientSecret };
+}
+
 export async function handleTwitchStatsRequest(
   request: Request,
   env: TwitchApiEnv,
 ): Promise<Response> {
-  const credentials = getTwitchCredentials(env);
+  const credentials = getStatsCredentials(env);
 
   if (!credentials) {
-    return jsonResponse({ configured: false });
+    return jsonResponse({
+      configured: false,
+      reason: 'missing_credentials',
+      error: 'Не заданы TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET в окружении Worker-а',
+    });
   }
 
   const url = new URL(request.url);
@@ -253,7 +280,11 @@ export async function handleTwitchStatsRequest(
 
   if (!/^[a-z0-9_]{1,25}$/.test(channel)) {
     return jsonResponse(
-      { configured: false, error: 'Параметр channel должен содержать логин Twitch-канала' },
+      {
+        configured: false,
+        reason: 'invalid_channel',
+        error: 'Параметр channel должен содержать логин Twitch-канала',
+      },
       { status: 400 },
     );
   }
@@ -266,7 +297,11 @@ export async function handleTwitchStatsRequest(
     const user = users.data[0];
 
     if (!user) {
-      return jsonResponse({ configured: false });
+      return jsonResponse({
+        configured: false,
+        reason: 'user_not_found',
+        error: `Канал ${channel} не найден в Twitch`,
+      });
     }
 
     const followersPromise = fetchFollowersTotal(channel, user.id, credentials);
@@ -281,7 +316,10 @@ export async function handleTwitchStatsRequest(
       first: '30',
     });
 
-    const [followersTotal, videosResponse, clipsResponse] = await Promise.all([
+    // Саб-запросы не должны ронять весь «Пульс канала»: если один Helix-
+    // эндпоинт недоступен, отдаём остальные метрики и нули по упавшему,
+    // а не маскируем ошибку под `configured: false`.
+    const [followersResult, videosResult, clipsResult] = await Promise.allSettled([
       followersPromise,
       twitchHelixGet<HelixResponse<HelixVideo>>(
         `/videos?${videosParams.toString()}`,
@@ -293,8 +331,28 @@ export async function handleTwitchStatsRequest(
       ),
     ]);
 
-    const vodStats = summarizeRecentVideos(videosResponse.data);
-    const clipStats = summarizeClips(clipsResponse.data);
+    const followersTotal =
+      followersResult.status === 'fulfilled' ? followersResult.value : null;
+    if (followersResult.status === 'rejected') {
+      console.warn('[twitch-stats] Не удалось получить фолловеров:', followersResult.reason);
+    }
+
+    let videosData: HelixVideo[] = [];
+    if (videosResult.status === 'fulfilled') {
+      videosData = videosResult.value.data ?? [];
+    } else {
+      console.warn('[twitch-stats] Не удалось получить VOD за 30 дней:', videosResult.reason);
+    }
+
+    let clipsData: HelixClip[] = [];
+    if (clipsResult.status === 'fulfilled') {
+      clipsData = clipsResult.value.data ?? [];
+    } else {
+      console.warn('[twitch-stats] Не удалось получить клипы:', clipsResult.reason);
+    }
+
+    const vodStats = summarizeRecentVideos(videosData);
+    const clipStats = summarizeClips(clipsData);
     const gameNames = await resolveGameNames(
       clipStats.top.map((category) => category.gameId),
       credentials,
@@ -323,7 +381,14 @@ export async function handleTwitchStatsRequest(
       },
     });
   } catch (error) {
+    // Креды здесь уже есть (проверены выше): ошибка означает недоступность
+    // Twitch API / токена, а не отсутствие настройки. Не маскируем её под
+    // `configured: false` без причины — фронтенд показывает `error`.
     console.error('[twitch-stats] Не удалось загрузить статистику Twitch:', error);
-    return jsonResponse({ configured: false });
+    return jsonResponse({
+      configured: false,
+      reason: 'twitch_api_error',
+      error: error instanceof Error ? error.message : 'Неизвестная ошибка Twitch API',
+    });
   }
 }
