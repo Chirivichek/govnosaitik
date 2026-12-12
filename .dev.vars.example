@@ -1,0 +1,5 @@
+# Локальные секреты для `npm run cf:dev`.
+# Не коммитьте `.dev.vars`; в Cloudflare эти значения задаются в
+# Workers → Settings → Variables and Secrets.
+TWITCH_CLIENT_ID=
+TWITCH_CLIENT_SECRET=

@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Имя Worker-а в Cloudflare. Если существующий проект называется иначе,
+  // измените значение, чтобы деплой обновлял его, а не создавал новый.
+  "name": "govnosaitik",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-12",
+  "upload_source_maps": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  }
+}

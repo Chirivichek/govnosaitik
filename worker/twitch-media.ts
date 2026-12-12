@@ -1,24 +1,19 @@
 /**
- * Cloudflare Pages Function: GET /api/twitch-media
+ * Twitch API handler Worker-а: GET /api/twitch-media
  *
  * Параметры:
  *   channel — логин Twitch-канала;
  *   period  — week | month | all.
  *
- * Если в окружении заданы TWITCH_CLIENT_ID и TWITCH_CLIENT_SECRET, функция
+ * Если в окружении заданы TWITCH_CLIENT_ID и TWITCH_CLIENT_SECRET, обработчик
  * получает App Access Token, кэширует его в памяти isolate и запрашивает
  * Helix /users, /clips и /videos. Без ключей возвращает configured: false
  * без ошибки 500 — фронтенд переходит на ручную витрину из VTuberConfig.
  */
 
-interface TwitchEnv {
+export interface TwitchMediaEnv {
   TWITCH_CLIENT_ID?: string;
   TWITCH_CLIENT_SECRET?: string;
-}
-
-interface PagesContext {
-  request: Request;
-  env: TwitchEnv;
 }
 
 type ClipPeriod = 'week' | 'month' | 'all';
@@ -119,7 +114,7 @@ function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   return new Response(JSON.stringify(body), { ...init, headers });
 }
 
-function getCredentials(env: TwitchEnv): { clientId: string; clientSecret: string } | null {
+function getCredentials(env: TwitchMediaEnv): { clientId: string; clientSecret: string } | null {
   const clientId = env.TWITCH_CLIENT_ID?.trim();
   const clientSecret = env.TWITCH_CLIENT_SECRET?.trim();
 
@@ -275,8 +270,10 @@ function periodWindow(period: ClipPeriod): { startedAt: string; endedAt: string 
   };
 }
 
-export async function onRequestGet(context: PagesContext): Promise<Response> {
-  const { request, env } = context;
+export async function handleTwitchMediaRequest(
+  request: Request,
+  env: TwitchMediaEnv,
+): Promise<Response> {
   const credentials = getCredentials(env);
 
   if (!credentials) {
