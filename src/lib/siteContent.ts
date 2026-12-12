@@ -57,6 +57,13 @@ export function withFallback(partial?: Partial<VTuberConfig> | null): VTuberConf
   // и дополняем настройки значениями по умолчанию.
   const defaultTwitch = vtuberConfig.twitch ?? { channel: 'monstercat' };
   const socialTwitchChannel = extractTwitchChannel(socials);
+  const rawFollowerGoal = Number(
+    partial.twitch?.followerGoal ?? defaultTwitch.followerGoal ?? 0,
+  );
+  const followerGoal =
+    Number.isFinite(rawFollowerGoal) && rawFollowerGoal > 0
+      ? Math.floor(rawFollowerGoal)
+      : 0;
   const twitch = {
     ...defaultTwitch,
     ...(partial.twitch ?? {}),
@@ -67,6 +74,11 @@ export function withFallback(partial?: Partial<VTuberConfig> | null): VTuberConf
       partial.twitch?.liveAnnouncement?.trim() ||
       defaultTwitch.liveAnnouncement ||
       'ЭФИР НАЧАЛСЯ! Залетаем на огонёк!',
+    followerGoal,
+    followerGoalLabel:
+      typeof partial.twitch?.followerGoalLabel === 'string'
+        ? partial.twitch.followerGoalLabel
+        : defaultTwitch.followerGoalLabel ?? '',
   };
 
   // Ручная витрина клипов/VOD. Пустой массив из базы сохраняется как пустой,

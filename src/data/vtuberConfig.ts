@@ -88,6 +88,13 @@ export interface TwitchSettings {
   forceLiveTest?: boolean;
   /** Текст live-баннера на сайте. */
   liveAnnouncement?: string;
+  /**
+   * Цель по фолловерам для прогресс-бара; явный 0 — без цели.
+   * Отсутствие в БД нормализуется в дефолт 5000 в `withFallback`.
+   */
+  followerGoal?: number;
+  /** Подпись цели, например «Спешл-стрим на юбилей». */
+  followerGoalLabel?: string;
 }
 
 /**
@@ -212,6 +219,8 @@ export const vtuberConfig: VTuberConfig = {
     channel: 'neromorwolfy',
     forceLiveTest: false,
     liveAnnouncement: 'ЭФИР НАЧАЛСЯ! Залетаем на огонёк!',
+    followerGoal: 5000,
+    followerGoalLabel: 'Спешл-стрим на юбилей',
   },
 
   // Закреплённые вручную клипы. Показываются без Twitch API, а при наличии

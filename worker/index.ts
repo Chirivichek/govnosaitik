@@ -1,13 +1,12 @@
-import {
-  handleTwitchMediaRequest,
-  type TwitchMediaEnv,
-} from './twitch-media';
+import type { TwitchApiEnv } from './twitch-api';
+import { handleTwitchMediaRequest } from './twitch-media';
+import { handleTwitchStatsRequest } from './twitch-stats';
 
 interface AssetFetcher {
   fetch(request: Request): Promise<Response>;
 }
 
-export interface Env extends TwitchMediaEnv {
+export interface Env extends TwitchApiEnv {
   ASSETS: AssetFetcher;
 }
 
@@ -31,6 +30,14 @@ export default {
       }
 
       return handleTwitchMediaRequest(request, env);
+    }
+
+    if (pathname === '/api/twitch-stats' || pathname === '/api/twitch-stats/') {
+      if (request.method !== 'GET') {
+        return jsonError(405, 'Method Not Allowed', 'GET');
+      }
+
+      return handleTwitchStatsRequest(request, env);
     }
 
     // Всё остальное — статика из ./dist. Благодаря

@@ -53,9 +53,7 @@ export function AdminHomeTab({ draft, setDraft }: AdminHomeTabProps) {
     setDraft((current) => ({
       ...current,
       twitch: {
-        channel: current.twitch?.channel ?? '',
-        forceLiveTest: current.twitch?.forceLiveTest ?? false,
-        liveAnnouncement: current.twitch?.liveAnnouncement ?? '',
+        ...(current.twitch ?? { channel: '' }),
         ...patch,
       },
     }));
@@ -191,6 +189,42 @@ export function AdminHomeTab({ draft, setDraft }: AdminHomeTabProps) {
             />
             <span className="mt-1.5 block text-xs text-mist/60">
               Показывается в неоновом баннере под навбаром.
+            </span>
+          </label>
+          <label className="block">
+            <span className={labelClass}>Цель по фолловерам</span>
+            <input
+              type="number"
+              min={0}
+              step={100}
+              value={draft.twitch?.followerGoal ?? 0}
+              onChange={(event) =>
+                updateTwitch({
+                  followerGoal: Math.max(
+                    0,
+                    Math.floor(Number(event.target.value) || 0),
+                  ),
+                })
+              }
+              placeholder="5000"
+              className={inputClass}
+            />
+            <span className="mt-1.5 block text-xs text-mist/60">
+              Неоновая шкала в «Пульсе канала». Поставьте 0, чтобы скрыть цель.
+            </span>
+          </label>
+          <label className="block">
+            <span className={labelClass}>Подпись цели</span>
+            <input
+              value={draft.twitch?.followerGoalLabel ?? ''}
+              onChange={(event) =>
+                updateTwitch({ followerGoalLabel: event.target.value })
+              }
+              placeholder="Спешл-стрим на юбилей"
+              className={inputClass}
+            />
+            <span className="mt-1.5 block text-xs text-mist/60">
+              Показывается над прогресс-баром фолловеров.
             </span>
           </label>
         </div>

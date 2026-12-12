@@ -12,6 +12,7 @@ import { SectionHeading } from '../../components/SectionHeading';
 import { useTwitchLive } from '../../hooks/useTwitchLive';
 import { ScheduleSection } from '../schedule/ScheduleSection';
 import { TwitchMediaShowcase } from './TwitchMediaShowcase';
+import { TwitchStatsSection } from './TwitchStatsSection';
 
 export function StreamPage() {
   const { channel, forceLiveTest, isLive, uptime } = useTwitchLive();
@@ -175,6 +176,8 @@ export function StreamPage() {
           </p>
         </div>
       </section>
+
+      <TwitchStatsSection channel={channel} />
 
       <TwitchMediaShowcase channel={channel} />
 

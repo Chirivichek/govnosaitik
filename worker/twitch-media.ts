@@ -11,18 +11,13 @@
  * без ошибки 500 — фронтенд переходит на ручную витрину из VTuberConfig.
  */
 
-export interface TwitchMediaEnv {
-  TWITCH_CLIENT_ID?: string;
-  TWITCH_CLIENT_SECRET?: string;
-}
+import {
+  getTwitchCredentials,
+  twitchHelixGet,
+  type TwitchApiEnv,
+} from './twitch-api';
 
 type ClipPeriod = 'week' | 'month' | 'all';
-
-interface TwitchTokenCache {
-  key: string;
-  accessToken: string;
-  expiresAt: number;
-}
 
 interface HelixUser {
   id: string;
@@ -97,12 +92,8 @@ interface MediaVodPayload {
   url: string;
 }
 
-const TOKEN_URL = 'https://id.twitch.tv/oauth2/token';
-const HELIX_URL = 'https://api.twitch.tv/helix';
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
-
-let tokenCache: TwitchTokenCache | null = null;
 
 function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   const headers = new Headers(init.headers);
@@ -112,94 +103,6 @@ function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   }
 
   return new Response(JSON.stringify(body), { ...init, headers });
-}
-
-function getCredentials(env: TwitchMediaEnv): { clientId: string; clientSecret: string } | null {
-  const clientId = env.TWITCH_CLIENT_ID?.trim();
-  const clientSecret = env.TWITCH_CLIENT_SECRET?.trim();
-
-  if (!clientId || !clientSecret) return null;
-  return { clientId, clientSecret };
-}
-
-async function getAppAccessToken(clientId: string, clientSecret: string): Promise<string> {
-  const cacheKey = `${clientId}:${clientSecret}`;
-  if (
-    tokenCache &&
-    tokenCache.key === cacheKey &&
-    tokenCache.expiresAt > Date.now() + 10_000
-  ) {
-    return tokenCache.accessToken;
-  }
-
-  const body = new URLSearchParams({
-    client_id: clientId,
-    client_secret: clientSecret,
-    grant_type: 'client_credentials',
-  });
-
-  const response = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body,
-  });
-
-  if (!response.ok) {
-    throw new Error(`Twitch token request failed: HTTP ${response.status}`);
-  }
-
-  const payload = (await response.json()) as {
-    access_token?: string;
-    expires_in?: number;
-  };
-
-  if (!payload.access_token) {
-    throw new Error('Twitch token response has no access_token');
-  }
-
-  const expiresIn = Number(payload.expires_in) || 3600;
-  tokenCache = {
-    key: cacheKey,
-    accessToken: payload.access_token,
-    // Обновляем токен чуть заранее, чтобы не ловить 401 на границе жизни.
-    expiresAt: Date.now() + Math.max(60, expiresIn - 60) * 1000,
-  };
-
-  return payload.access_token;
-}
-
-async function helixGet<T>(
-  path: string,
-  clientId: string,
-  clientSecret: string,
-): Promise<T> {
-  let accessToken = await getAppAccessToken(clientId, clientSecret);
-
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const response = await fetch(`${HELIX_URL}${path}`, {
-      headers: {
-        'Client-Id': clientId,
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-
-    if (response.status === 401 && attempt === 0) {
-      tokenCache = null;
-      accessToken = await getAppAccessToken(clientId, clientSecret);
-      continue;
-    }
-
-    if (!response.ok) {
-      const details = (await response.text().catch(() => '')).slice(0, 300);
-      throw new Error(
-        `Twitch Helix request failed: HTTP ${response.status}${details ? ` — ${details}` : ''}`,
-      );
-    }
-
-    return (await response.json()) as T;
-  }
-
-  throw new Error('Twitch Helix request failed after token refresh');
 }
 
 function resolveThumbnail(value: string): string {
@@ -272,9 +175,9 @@ function periodWindow(period: ClipPeriod): { startedAt: string; endedAt: string 
 
 export async function handleTwitchMediaRequest(
   request: Request,
-  env: TwitchMediaEnv,
+  env: TwitchApiEnv,
 ): Promise<Response> {
-  const credentials = getCredentials(env);
+  const credentials = getTwitchCredentials(env);
 
   if (!credentials) {
     return jsonResponse({ configured: false, source: 'fallback' });
@@ -302,12 +205,9 @@ export async function handleTwitchMediaRequest(
   }
 
   try {
-    const { clientId, clientSecret } = credentials;
-
-    const users = await helixGet<HelixResponse<HelixUser>>(
+    const users = await twitchHelixGet<HelixResponse<HelixUser>>(
       `/users?login=${encodeURIComponent(channel)}`,
-      clientId,
-      clientSecret,
+      credentials,
     );
     const user = users.data[0];
 
@@ -345,15 +245,13 @@ export async function handleTwitchMediaRequest(
     });
 
     const [clipsResponse, videosResponse] = await Promise.all([
-      helixGet<HelixResponse<HelixClip>>(
+      twitchHelixGet<HelixResponse<HelixClip>>(
         `/clips?${clipsParams.toString()}`,
-        clientId,
-        clientSecret,
+        credentials,
       ),
-      helixGet<HelixResponse<HelixVideo>>(
+      twitchHelixGet<HelixResponse<HelixVideo>>(
         `/videos?${videosParams.toString()}`,
-        clientId,
-        clientSecret,
+        credentials,
       ),
     ]);
 
