@@ -29,9 +29,28 @@ const HELIX_URL = 'https://api.twitch.tv/helix';
 
 let tokenCache: TwitchTokenCache | null = null;
 
-export function getTwitchCredentials(env: TwitchApiEnv): TwitchCredentials | null {
-  const clientId = env.TWITCH_CLIENT_ID?.trim();
-  const clientSecret = env.TWITCH_CLIENT_SECRET?.trim();
+/**
+ * Единая точка чтения секретов Twitch из `env` Worker-а — используется
+ * обоими обработчиками (`twitch-media` и `twitch-stats`) одинаково.
+ *
+ * Значения приводятся к строке и обрезаются: binding-и Cloudflare могут
+ * прийти не строкой (например, plain vars из wrangler-конфига), и вызов
+ * `.trim()` на нестроке бросал бы TypeError. Отсутствие самого `env`
+ * тоже не должно ронять обработчик.
+ */
+export function getTwitchCredentials(
+  env: TwitchApiEnv | undefined,
+): TwitchCredentials | null {
+  const read = (value: unknown): string => {
+    if (typeof value === 'string') return value.trim();
+    if (typeof value === 'number' || typeof value === 'bigint') {
+      return String(value).trim();
+    }
+    return '';
+  };
+
+  const clientId = read(env?.TWITCH_CLIENT_ID);
+  const clientSecret = read(env?.TWITCH_CLIENT_SECRET);
 
   if (!clientId || !clientSecret) return null;
   return { clientId, clientSecret };
