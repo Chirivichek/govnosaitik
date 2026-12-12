@@ -69,6 +69,39 @@ export function withFallback(partial?: Partial<VTuberConfig> | null): VTuberConf
       'ЭФИР НАЧАЛСЯ! Залетаем на огонёк!',
   };
 
+  // Ручная витрина клипов/VOD. Пустой массив из базы сохраняется как пустой,
+  // а отсутствие поля в старых сохранениях заполняется дефолтными примерами.
+  const manualClips = (partial.manualClips ?? vtuberConfig.manualClips ?? []).map(
+    (clip, index) => ({
+      ...clip,
+      id: clip.id || `manual-clip-${index}`,
+      clipId: clip.clipId ?? '',
+      title: clip.title ?? 'Без названия',
+      views: Number.isFinite(Number(clip.views)) ? Number(clip.views) : 0,
+      date: clip.date ?? '',
+      author: clip.author ?? '',
+      category: clip.category ?? '',
+      thumbnailUrl: clip.thumbnailUrl ?? '',
+      durationSeconds: Number.isFinite(Number(clip.durationSeconds))
+        ? Number(clip.durationSeconds)
+        : 0,
+    }),
+  );
+
+  const manualVods = (partial.manualVods ?? vtuberConfig.manualVods ?? []).map(
+    (vod, index) => ({
+      ...vod,
+      id: vod.id || `manual-vod-${index}`,
+      videoId: vod.videoId ?? '',
+      title: vod.title ?? 'Без названия',
+      views: Number.isFinite(Number(vod.views)) ? Number(vod.views) : 0,
+      date: vod.date ?? '',
+      duration: vod.duration ?? '',
+      category: vod.category ?? '',
+      thumbnailUrl: vod.thumbnailUrl ?? '',
+    }),
+  );
+
   return {
     profile: { ...vtuberConfig.profile, ...(partial.profile ?? {}) },
     socials,
@@ -82,6 +115,8 @@ export function withFallback(partial?: Partial<VTuberConfig> | null): VTuberConf
     donations,
     contacts: { ...vtuberConfig.contacts, ...(partial.contacts ?? {}) },
     twitch,
+    manualClips,
+    manualVods,
   };
 }
 

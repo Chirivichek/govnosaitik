@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   CalendarDays,
   CheckCircle2,
+  Clapperboard,
   Heart,
   Home,
   Images,
@@ -14,6 +15,8 @@ import { useSiteContent } from '../../context/SiteContentContext';
 import type {
   DonationPanel,
   GalleryItem,
+  ManualClip,
+  ManualVod,
   SocialLink,
   StreamEntry,
   VTuberConfig,
@@ -23,17 +26,19 @@ import { describeSupabaseError, supabase } from '../../lib/supabase';
 import { AdminDonationsTab } from './AdminDonationsTab';
 import { AdminGalleryTab } from './AdminGalleryTab';
 import { AdminHomeTab } from './AdminHomeTab';
+import { AdminMediaTab } from './AdminMediaTab';
 import { AdminScheduleTab } from './AdminScheduleTab';
 import { AdminSocialsTab } from './AdminSocialsTab';
 import type { AdminNotice } from './adminTypes';
 
-type AdminTab = 'home' | 'gallery' | 'socials' | 'donations' | 'schedule';
+type AdminTab = 'home' | 'gallery' | 'socials' | 'donations' | 'media' | 'schedule';
 
 const adminTabs: Array<{ id: AdminTab; label: string; icon: LucideIcon }> = [
   { id: 'home', label: 'Главная и Лор', icon: Home },
   { id: 'gallery', label: 'Галерея артов', icon: Images },
   { id: 'socials', label: 'Плитки соцсетей', icon: Share2 },
   { id: 'donations', label: 'Донаты', icon: Heart },
+  { id: 'media', label: 'Клипы и VOD', icon: Clapperboard },
   { id: 'schedule', label: 'Расписание', icon: CalendarDays },
 ];
 
@@ -135,6 +140,14 @@ export function AdminEditor() {
     setDraft((current) => ({ ...current, schedule }));
   };
 
+  const handleManualClipsChange = (manualClips: ManualClip[]) => {
+    setDraft((current) => ({ ...current, manualClips }));
+  };
+
+  const handleManualVodsChange = (manualVods: ManualVod[]) => {
+    setDraft((current) => ({ ...current, manualVods }));
+  };
+
   const handleSave = async () => {
     if (!supabase) {
       setNotice({
@@ -229,7 +242,7 @@ export function AdminEditor() {
       <div
         role="tablist"
         aria-label="Разделы админ-панели"
-        className="sticky top-3 z-20 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-void-950/90 p-1.5 backdrop-blur-xl sm:grid-cols-3 lg:grid-cols-5"
+        className="sticky top-3 z-20 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-void-950/90 p-1.5 backdrop-blur-xl sm:grid-cols-3 lg:grid-cols-6"
       >
         {adminTabs.map((tab) => {
           const Icon = tab.icon;
@@ -289,6 +302,15 @@ export function AdminEditor() {
             onAdd={handleDonationAdd}
             onRemove={handleDonationRemove}
             onNotice={setNotice}
+          />
+        )}
+
+        {activeTab === 'media' && (
+          <AdminMediaTab
+            clips={draft.manualClips ?? []}
+            vods={draft.manualVods ?? []}
+            onClipsChange={handleManualClipsChange}
+            onVodsChange={handleManualVodsChange}
           />
         )}
 

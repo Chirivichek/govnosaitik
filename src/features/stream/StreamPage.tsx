@@ -11,6 +11,7 @@ import { GlassCard } from '../../components/GlassCard';
 import { SectionHeading } from '../../components/SectionHeading';
 import { useTwitchLive } from '../../hooks/useTwitchLive';
 import { ScheduleSection } from '../schedule/ScheduleSection';
+import { TwitchMediaShowcase } from './TwitchMediaShowcase';
 
 export function StreamPage() {
   const { channel, forceLiveTest, isLive, uptime } = useTwitchLive();
@@ -174,6 +175,8 @@ export function StreamPage() {
           </p>
         </div>
       </section>
+
+      <TwitchMediaShowcase channel={channel} />
 
       <ScheduleSection />
     </>
