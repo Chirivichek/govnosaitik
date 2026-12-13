@@ -81,6 +81,20 @@ export function withFallback(partial?: Partial<VTuberConfig> | null): VTuberConf
         : defaultTwitch.followerGoalLabel ?? '',
   };
 
+  // YouTube: старые сохранения не знают о поле — дополняем дефолтами.
+  // Пустые строки сохраняем как есть (админ мог очистить канал Shorts).
+  const defaultYoutube = vtuberConfig.youtube ?? { mainChannel: '', shortsChannel: '' };
+  const youtube = {
+    mainChannel:
+      typeof partial.youtube?.mainChannel === 'string'
+        ? partial.youtube.mainChannel.trim()
+        : defaultYoutube.mainChannel ?? '',
+    shortsChannel:
+      typeof partial.youtube?.shortsChannel === 'string'
+        ? partial.youtube.shortsChannel.trim()
+        : defaultYoutube.shortsChannel ?? '',
+  };
+
   // Ручная витрина клипов/VOD. Пустой массив из базы сохраняется как пустой,
   // а отсутствие поля в старых сохранениях заполняется дефолтными примерами.
   const manualClips = (partial.manualClips ?? vtuberConfig.manualClips ?? []).map(
@@ -127,6 +141,7 @@ export function withFallback(partial?: Partial<VTuberConfig> | null): VTuberConf
     donations,
     contacts: { ...vtuberConfig.contacts, ...(partial.contacts ?? {}) },
     twitch,
+    youtube,
     manualClips,
     manualVods,
   };

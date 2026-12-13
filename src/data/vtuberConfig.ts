@@ -102,6 +102,18 @@ export interface TwitchSettings {
  * Используется как fallback без Twitch API и как закреплённый контент
  * в дополнение к автоматическим данным.
  */
+/**
+ * Настройки YouTube-аналитики. У витуберши два канала: основной с каверами
+ * и длинными видео и отдельный канал со Shorts. Каждый можно задать как
+ * `@handle`, как полную ссылку на канал или как channel id (`UC…`).
+ */
+export interface YoutubeSettings {
+  /** Основной канал (каверы, длинные видео): handle, ссылка или UC-id. */
+  mainChannel?: string;
+  /** Канал Shorts: handle, ссылка или UC-id. Пустая строка — канал не задан. */
+  shortsChannel?: string;
+}
+
 export interface ManualClip {
   id: string;
   /** Twitch-слаг клипа или полная ссылка на клип. */
@@ -140,6 +152,7 @@ export interface VTuberConfig {
   donations: DonationPanel[];
   contacts: ContactData;
   twitch?: TwitchSettings;
+  youtube?: YoutubeSettings;
   manualClips?: ManualClip[];
   manualVods?: ManualVod[];
 }
@@ -221,6 +234,13 @@ export const vtuberConfig: VTuberConfig = {
     liveAnnouncement: 'ЭФИР НАЧАЛСЯ! Залетаем на огонёк!',
     followerGoal: 5000,
     followerGoalLabel: 'Спешл-стрим на юбилей',
+  },
+
+  youtube: {
+    // Основной канал берётся из ссылки YouTube выше. Канал Shorts задаётся
+    // отдельно в админке — пока пустой, аналитика покажет только основной.
+    mainChannel: '@neromorgaming517',
+    shortsChannel: '',
   },
 
   // Закреплённые вручную клипы. Показываются без Twitch API, а при наличии

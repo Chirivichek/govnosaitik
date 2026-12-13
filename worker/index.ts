@@ -1,12 +1,13 @@
 import type { TwitchApiEnv } from './twitch-api';
 import { handleTwitchMediaRequest } from './twitch-media';
 import { handleTwitchStatsRequest } from './twitch-stats';
+import { handleYoutubeStatsRequest, type YoutubeApiEnv } from './youtube-stats';
 
 interface AssetFetcher {
   fetch(request: Request): Promise<Response>;
 }
 
-export interface Env extends TwitchApiEnv {
+export interface Env extends TwitchApiEnv, YoutubeApiEnv {
   ASSETS: AssetFetcher;
 }
 
@@ -38,6 +39,14 @@ export default {
       }
 
       return handleTwitchStatsRequest(request, env);
+    }
+
+    if (pathname === '/api/youtube-stats' || pathname === '/api/youtube-stats/') {
+      if (request.method !== 'GET') {
+        return jsonError(405, 'Method Not Allowed', 'GET');
+      }
+
+      return handleYoutubeStatsRequest(request, env);
     }
 
     // Всё остальное — статика из ./dist. Благодаря

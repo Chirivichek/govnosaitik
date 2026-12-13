@@ -1,7 +1,11 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { FlaskConical, Radio } from 'lucide-react';
+import { FlaskConical, Radio, Youtube } from 'lucide-react';
 import { GlassCard } from '../../components/GlassCard';
-import type { TwitchSettings, VTuberConfig } from '../../data/vtuberConfig';
+import type {
+  TwitchSettings,
+  VTuberConfig,
+  YoutubeSettings,
+} from '../../data/vtuberConfig';
 import { inputClass, labelClass } from './formStyles';
 import { TagEditor } from './TagEditor';
 import { TextListEditor } from './TextListEditor';
@@ -60,6 +64,16 @@ export function AdminHomeTab({ draft, setDraft }: AdminHomeTabProps) {
   };
 
   const forceLiveTest = draft.twitch?.forceLiveTest ?? false;
+
+  const updateYoutube = (patch: Partial<YoutubeSettings>) => {
+    setDraft((current) => ({
+      ...current,
+      youtube: {
+        ...(current.youtube ?? { mainChannel: '', shortsChannel: '' }),
+        ...patch,
+      },
+    }));
+  };
 
   const updateLore = (lore: string[]) => {
     setDraft((current) => ({ ...current, about: { ...current.about, lore } }));
@@ -279,6 +293,48 @@ export function AdminHomeTab({ draft, setDraft }: AdminHomeTabProps) {
               ].join(' ')}
             />
           </button>
+        </div>
+      </GlassCard>
+
+      {/* YouTube: основной канал и канал Shorts */}
+      <GlassCard>
+        <h2 className="mb-2 flex items-center gap-2 text-xl font-bold text-white">
+          <Youtube className="h-5 w-5 text-rose-400" />
+          YouTube-каналы
+        </h2>
+        <p className="mb-5 max-w-2xl text-sm leading-relaxed text-mist">
+          Аналитика на странице «Соцсети» собирает оба канала: основной (каверы и
+          длинные видео, витрина 16:9) и отдельный канал Shorts (вертикальные
+          ролики 9:16). Укажите handle с «@», полную ссылку на канал или его
+          channel id (UC…). Без YOUTUBE_API_KEY в Worker-е статистика не
+          подгрузится — покажутся заглушки.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className={labelClass}>Основной канал (каверы и видео)</span>
+            <input
+              value={draft.youtube?.mainChannel ?? ''}
+              onChange={(event) => updateYoutube({ mainChannel: event.target.value })}
+              placeholder="@neromorgaming517"
+              className={inputClass}
+            />
+            <span className="mt-1.5 block text-xs text-mist/60">
+              Длинные видео и каверы — крупная витрина 16:9 на /socials.
+            </span>
+          </label>
+          <label className="block">
+            <span className={labelClass}>Канал Shorts</span>
+            <input
+              value={draft.youtube?.shortsChannel ?? ''}
+              onChange={(event) => updateYoutube({ shortsChannel: event.target.value })}
+              placeholder="@channelshorts"
+              className={inputClass}
+            />
+            <span className="mt-1.5 block text-xs text-mist/60">
+              Отдельный канал с короткими вертикальными роликами. Пусто — блок
+              Shorts не показывается.
+            </span>
+          </label>
         </div>
       </GlassCard>
 

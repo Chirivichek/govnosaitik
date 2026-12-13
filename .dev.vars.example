@@ -3,3 +3,4 @@
 # Workers → Settings → Variables and Secrets.
 TWITCH_CLIENT_ID=
 TWITCH_CLIENT_SECRET=
+YOUTUBE_API_KEY=

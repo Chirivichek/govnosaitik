@@ -1,9 +1,15 @@
-import type { CSSProperties } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { ArrowUpRight, Share2 } from 'lucide-react';
 import { GlassCard } from '../../components/GlassCard';
 import { SectionHeading } from '../../components/SectionHeading';
 import { useSiteContent } from '../../context/SiteContentContext';
+import {
+  useYouTubeStats,
+  youtubeChannelRequestsFromSettings,
+} from '../../hooks/useYouTubeStats';
 import { socialIcons } from '../../lib/socialIcons';
+import { SocialsStickyNav, type SocialsNavItem } from './SocialsStickyNav';
+import { YouTubeStatsSection } from './YouTubeStatsSection';
 
 /** Достаёт ник/тег из URL платформы, чтобы не хранить его отдельным полем. */
 function getSocialHandle(url: string): string {
@@ -23,13 +29,40 @@ function getSocialHandle(url: string): string {
 }
 
 export function SocialsPage() {
-  const { socials } = useSiteContent().config;
+  const { socials, youtube } = useSiteContent().config;
+
+  // Логика (хук) отделена от визуала: страница только прокидывает данные
+  // в презентационную YouTubeStatsSection.
+  const youtubeRequests = useMemo(
+    () => youtubeChannelRequestsFromSettings(youtube),
+    [youtube],
+  );
+  const youtubeStats = useYouTubeStats(youtubeRequests);
+  const hasYoutubeAnalytics = youtubeRequests.length > 0;
+
+  const navItems = useMemo<SocialsNavItem[]>(() => {
+    const items: SocialsNavItem[] = [{ id: 'socials-overview', label: 'Общее' }];
+    for (const social of socials) {
+      const isYoutube = social.id === 'youtube' || social.icon === 'youtube';
+      items.push({
+        id: isYoutube && hasYoutubeAnalytics ? 'social-youtube-stats' : `social-${social.id}`,
+        label: social.name,
+      });
+    }
+    if (hasYoutubeAnalytics && !socials.some((s) => s.id === 'youtube' || s.icon === 'youtube')) {
+      items.push({ id: 'social-youtube-stats', label: 'YouTube-аналитика' });
+    }
+    return items;
+  }, [socials, hasYoutubeAnalytics]);
 
   return (
     <section className="pt-16 pb-24">
       <div className="mx-auto max-w-6xl px-4">
         <SectionHeading eyebrow="Платформы" title="Соцсети" accent="и контент" />
 
+        <SocialsStickyNav items={navItems} />
+
+        <div id="socials-overview" className="scroll-mt-36 pt-10">
         {socials.length === 0 ? (
           <GlassCard className="text-center">
             <Share2 className="mx-auto h-10 w-10 text-neon-violet" />
@@ -46,7 +79,8 @@ export function SocialsPage() {
               return (
                 <GlassCard
                   key={social.id}
-                  className="social-tile group flex h-full flex-col"
+                  id={`social-${social.id}`}
+                  className="social-tile group flex h-full flex-col scroll-mt-36"
                   style={{ '--social-color': social.color } as CSSProperties}
                 >
                   <div className="flex items-start justify-between gap-4">
@@ -92,6 +126,17 @@ export function SocialsPage() {
             })}
           </div>
         )}
+        </div>
+
+        {hasYoutubeAnalytics ? (
+          <YouTubeStatsSection
+            id="social-youtube-stats"
+            data={youtubeStats.data}
+            loading={youtubeStats.loading}
+            configured={youtubeStats.configured}
+            error={youtubeStats.error}
+          />
+        ) : null}
       </div>
     </section>
   );
