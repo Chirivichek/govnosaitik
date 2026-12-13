@@ -1,22 +1,27 @@
 import { useEffect, useState } from 'react';
 
-export interface SocialsNavItem {
+export interface AnalyticsNavItem {
   /** id существующей секции на странице. */
   id: string;
   label: string;
 }
 
-interface SocialsStickyNavProps {
-  items: SocialsNavItem[];
+interface AnalyticsStickyNavProps {
+  items: AnalyticsNavItem[];
+  /** Подпись для доступности; по умолчанию навигация по аналитике. */
+  ariaLabel?: string;
 }
 
 /**
- * Компактный липкий навигатор по якорям страницы /socials.
+ * Компактный липкий навигатор по якорям страницы /analytics.
  * Клик ведёт на секцию с плавной прокруткой (CSS `scroll-behavior: smooth`
  * + `scroll-padding-top` в index.css), активный пункт подсвечивается
  * по IntersectionObserver при скролле.
  */
-export function SocialsStickyNav({ items }: SocialsStickyNavProps) {
+export function AnalyticsStickyNav({
+  items,
+  ariaLabel = 'Навигация по аналитике',
+}: AnalyticsStickyNavProps) {
   const [activeId, setActiveId] = useState(items[0]?.id ?? '');
 
   useEffect(() => {
@@ -50,7 +55,7 @@ export function SocialsStickyNav({ items }: SocialsStickyNavProps) {
 
   return (
     <nav
-      aria-label="Навигация по соцсетям"
+      aria-label={ariaLabel}
       className="sticky top-16 z-30 -mx-4 border-b border-white/[0.06] bg-void-950/80 px-4 py-2.5 backdrop-blur-xl"
     >
       <div className="scrollbar-none flex gap-1.5 overflow-x-auto">

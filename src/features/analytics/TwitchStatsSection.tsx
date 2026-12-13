@@ -35,6 +35,15 @@ interface TwitchStatsSectionProps {
   channel: string;
 }
 
+interface TwitchStatsViewProps {
+  stats: TwitchStats | null;
+  loading: boolean;
+  configured: boolean;
+  error: string | null;
+  /** Якорь секции для sticky-навигатора на /analytics. */
+  id?: string;
+}
+
 type Accent = 'violet' | 'cyan' | 'fuchsia' | 'rose';
 
 const accentStyles: Record<
@@ -523,17 +532,25 @@ function NextStreamCard({
   );
 }
 
-export function TwitchStatsSection({ channel }: TwitchStatsSectionProps) {
+/**
+ * Презентационный слой «Пульса канала»: только props, без запросов.
+ * Данные приходят из `useTwitchStats` (страница /analytics или обёртка
+ * `TwitchStatsSection`), визуал можно менять отдельно от загрузки.
+ */
+export function TwitchStatsView({ stats, loading, configured, error, id }: TwitchStatsViewProps) {
   const { config } = useSiteContent();
   const { isLive, uptime } = useTwitchLive();
-  const { stats, loading, configured, error } = useTwitchStats(channel);
 
   const followerGoal = config.twitch?.followerGoal ?? 0;
   const followerGoalLabel = config.twitch?.followerGoalLabel?.trim() ?? '';
   const topCategories = stats?.topCategories ?? [];
 
   return (
-    <section aria-labelledby="twitch-pulse-heading" className="pt-14 pb-8">
+    <section
+      id={id}
+      aria-labelledby="twitch-pulse-heading"
+      className={id ? 'scroll-mt-36 pt-14 pb-8' : 'pt-14 pb-8'}
+    >
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -630,4 +647,10 @@ export function TwitchStatsSection({ channel }: TwitchStatsSectionProps) {
       </div>
     </section>
   );
+}
+
+/** Обёртка с загрузкой: тянет статистику сама и прокидывает в `TwitchStatsView`. */
+export function TwitchStatsSection({ channel }: TwitchStatsSectionProps) {
+  const { stats, loading, configured, error } = useTwitchStats(channel);
+  return <TwitchStatsView stats={stats} loading={loading} configured={configured} error={error} />;
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Heart, Menu, Twitch, X, type LucideIcon } from 'lucide-react';
+import { BarChart3, Heart, Menu, Twitch, X, type LucideIcon } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
 import { useTwitchLive } from '../hooks/useTwitchLive';
 
@@ -17,6 +17,7 @@ const navLinks: NavItem[] = [
   { to: '/socials', label: 'Соцсети', end: false },
   { to: '/donate', label: 'Донаты', end: false, icon: Heart },
   { to: '/stream', label: 'Стрим', end: false },
+  { to: '/analytics', label: 'Аналитика', end: false, icon: BarChart3 },
 ];
 
 export function Navbar() {
@@ -50,7 +51,7 @@ export function Navbar() {
                 end={link.end}
                 className={({ isActive }) =>
                   [
-                    'inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition-all',
+                    'inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-all xl:px-3.5 xl:text-sm',
                     isActive
                       ? 'bg-neon-violet/20 text-white shadow-[inset_0_0_0_1px_rgba(139,92,246,0.4)]'
                       : 'text-mist hover:bg-white/[0.04] hover:text-neon-cyan',

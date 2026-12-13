@@ -303,7 +303,7 @@ export function AdminHomeTab({ draft, setDraft }: AdminHomeTabProps) {
           YouTube-каналы
         </h2>
         <p className="mb-5 max-w-2xl text-sm leading-relaxed text-mist">
-          Аналитика на странице «Соцсети» собирает оба канала: основной (каверы и
+          Аналитика на странице «Аналитика» (/analytics) собирает оба канала: основной (каверы и
           длинные видео, витрина 16:9) и отдельный канал Shorts (вертикальные
           ролики 9:16). Укажите handle с «@», полную ссылку на канал или его
           channel id (UC…). Без YOUTUBE_API_KEY в Worker-е статистика не
@@ -319,7 +319,7 @@ export function AdminHomeTab({ draft, setDraft }: AdminHomeTabProps) {
               className={inputClass}
             />
             <span className="mt-1.5 block text-xs text-mist/60">
-              Длинные видео и каверы — крупная витрина 16:9 на /socials.
+              Длинные видео и каверы — крупная витрина 16:9 на /analytics.
             </span>
           </label>
           <label className="block">

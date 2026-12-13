@@ -9,6 +9,7 @@ import { GalleryPage } from './features/gallery/GalleryPage';
 import { SocialsPage } from './features/socials/SocialsPage';
 import { DonatePage } from './features/donate/DonatePage';
 import { StreamPage } from './features/stream/StreamPage';
+import { AnalyticsPage } from './features/analytics/AnalyticsPage';
 
 // Админка грузится отдельным чанком — посетителям публичных страниц она не нужна.
 const AdminPage = lazy(() =>
@@ -36,6 +37,7 @@ export default function App() {
               <Route path="/socials" element={<SocialsPage />} />
               <Route path="/donate" element={<DonatePage />} />
               <Route path="/stream" element={<StreamPage />} />
+              <Route path="/analytics" element={<AnalyticsPage />} />
             </Route>
 
             <Route

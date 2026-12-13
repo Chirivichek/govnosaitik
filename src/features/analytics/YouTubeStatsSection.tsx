@@ -39,7 +39,7 @@ export interface YouTubeStatsSectionProps {
   loading: boolean;
   configured: boolean;
   error: string | null;
-  /** Якорь секции для sticky-навигатора на /socials. */
+  /** Якорь секции для sticky-навигатора на /analytics. */
   id?: string;
 }
 
@@ -434,7 +434,7 @@ export function YouTubeStatsSection({
   loading,
   configured,
   error,
-  id = 'social-youtube-stats',
+  id = 'analytics-youtube',
 }: YouTubeStatsSectionProps) {
   const channels = useMemo(() => data?.channels ?? [], [data]);
   const tabs = useMemo(
