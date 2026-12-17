@@ -1,8 +1,9 @@
-import { useMemo, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 import { Activity, Eye, Radio, Users, Youtube } from 'lucide-react';
 import { GlassCard } from '../../components/GlassCard';
 import { SectionHeading } from '../../components/SectionHeading';
 import { useSiteContent } from '../../context/SiteContentContext';
+import { useChatAnalytics } from '../../hooks/useChatAnalytics';
 import { useTwitchLive } from '../../hooks/useTwitchLive';
 import { useTwitchStats } from '../../hooks/useTwitchStats';
 import {
@@ -15,11 +16,19 @@ import { YouTubeStatsSection } from './YouTubeStatsSection';
 
 /**
  * Страница «Аналитика»: вся живая статистика платформы в одном месте —
- * «Пульс канала» Twitch, оба YouTube-канала (каверы и Shorts) и общая
+ * «Пульс канала» Twitch, статистика Twitch-чата из Supabase (бот
+ * `twitch-chat-tracker`), оба YouTube-канала (каверы и Shorts) и общая
  * сводка охвата сверху. Данные тянут только хуки (`useTwitchStats`,
- * `useYouTubeStats`), секции — презентационные: вёрстку можно менять,
- * не трогая запросы и бэкенд-роуты (/api/twitch-stats, /api/youtube-stats).
+ * `useChatAnalytics`, `useYouTubeStats`), секции — презентационные:
+ * вёрстку можно менять, не трогая запросы и бэкенд-роуты
+ * (/api/twitch-stats, /api/youtube-stats).
  */
+
+// Секция чата тянет recharts — грузим её отдельным чанком, чтобы главный
+// бандл публичных страниц не распухал (как админка в App.tsx).
+const ChatAnalyticsSection = lazy(() =>
+  import('./ChatAnalyticsSection').then((module) => ({ default: module.ChatAnalyticsSection })),
+);
 
 const integerFormatter = new Intl.NumberFormat('ru-RU');
 
@@ -61,6 +70,9 @@ export function AnalyticsPage() {
   // уходит и в сводку охвата, и в презентационную TwitchStatsView.
   const twitchStats = useTwitchStats(channel);
 
+  // Статистика чата из Supabase-таблиц бота twitch-chat-tracker.
+  const chatAnalytics = useChatAnalytics(channel);
+
   const youtubeRequests = useMemo(
     () => youtubeChannelRequestsFromSettings(config.youtube),
     [config.youtube],
@@ -72,6 +84,7 @@ export function AnalyticsPage() {
     const items: AnalyticsNavItem[] = [
       { id: 'analytics-overview', label: 'Общее' },
       { id: 'analytics-twitch', label: 'Twitch' },
+      { id: 'analytics-chat', label: 'Чат' },
     ];
     if (hasYoutubeAnalytics) {
       items.push({ id: 'analytics-youtube', label: 'YouTube' });
@@ -164,6 +177,18 @@ export function AnalyticsPage() {
         configured={twitchStats.configured}
         error={twitchStats.error}
       />
+
+      <div className="mx-auto max-w-6xl px-4">
+        <Suspense
+          fallback={
+            <section id="analytics-chat" className="scroll-mt-36 pt-16" aria-label="Загрузка статистики чата">
+              <div className="h-96 animate-pulse rounded-2xl border border-white/10 bg-white/[0.04]" />
+            </section>
+          }
+        >
+          <ChatAnalyticsSection {...chatAnalytics} />
+        </Suspense>
+      </div>
 
       {hasYoutubeAnalytics ? (
         <div className="mx-auto max-w-6xl px-4">
