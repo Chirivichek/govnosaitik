@@ -1,51 +1,60 @@
-import { weekDays, type StreamEntry } from '../data/vtuberConfig';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { type StreamEntry } from '../data/vtuberConfig';
+import {
+  WEEKDAY_NAMES,
+  getZonedParts,
+  zonedCalendarDayNumber,
+  zonedWallTimeToUtc,
+  STREAMER_TIMEZONE,
+  parseScheduleTime,
+} from './scheduleTime';
 
 export interface ScheduledStream {
   entry: StreamEntry;
   startsAt: Date;
 }
 
-function parseTime(value: string): { hours: number; minutes: number } | null {
-  const match = value.trim().match(/^(\d{1,2}):(\d{2})$/);
-  if (!match) return null;
-
-  const hours = Number(match[1]);
-  const minutes = Number(match[2]);
-  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
-
-  return { hours, minutes };
-}
-
 /**
  * Находит ближайший будущий слот со статусом `planned`.
- * Воскресный `time: '—'` и offline-слоты автоматически пропускаются.
+ *
+ * Важно: `entry.day` + `entry.time` интерпретируются именно в часовом
+ * поясе стримера `America/Denver` — момент старта переводится в UTC
+ * через `zonedWallTimeToUtc`, поэтому обратный отсчёт точен в браузере
+ * зрителя из любого пояса и сам учитывает DST. Воскресный `time: '—'`
+ * и offline-слоты автоматически пропускаются.
  */
 export function getNextScheduledStream(
   schedule: StreamEntry[],
   now = new Date(),
 ): ScheduledStream | null {
-  const todayIndex = (now.getDay() + 6) % 7; // 0 = Понедельник
+  const todayParts = getZonedParts(now, STREAMER_TIMEZONE);
   const candidates: ScheduledStream[] = [];
 
   // Неделя + один день, чтобы найти следующий слот, если сегодняшний уже прошёл.
   for (let offset = 0; offset <= 7; offset += 1) {
-    const day = weekDays[(todayIndex + offset) % 7];
+    const date = new Date(
+      Date.UTC(todayParts.year, todayParts.month - 1, todayParts.day + offset),
+    );
+    const dayIndex = (date.getUTCDay() + 6) % 7; // 0 = Понедельник
+    const day = WEEKDAY_NAMES[dayIndex];
     if (!day) continue;
 
     for (const entry of schedule) {
       if (entry.day !== day || entry.status !== 'planned') continue;
 
-      const time = parseTime(entry.time);
+      const time = parseScheduleTime(entry.time);
       if (!time) continue;
 
-      const startsAt = new Date(now);
-      startsAt.setDate(now.getDate() + offset);
-      startsAt.setHours(time.hours, time.minutes, 0, 0);
+      const startUtc = zonedWallTimeToUtc(
+        date.getUTCFullYear(),
+        date.getUTCMonth() + 1,
+        date.getUTCDate(),
+        time.hours,
+        time.minutes,
+        STREAMER_TIMEZONE,
+      );
 
-      if (startsAt.getTime() > now.getTime()) {
-        candidates.push({ entry, startsAt });
+      if (startUtc > now.getTime()) {
+        candidates.push({ entry, startsAt: new Date(startUtc) });
       }
     }
   }
@@ -66,18 +75,23 @@ export function formatCountdown(target: Date, now = new Date()): string {
     .join(':');
 }
 
-/** Подпись к ближайшему эфиру: «Сегодня, 19:00», «Завтра, 18:30» и т.п. */
-export function formatScheduledDate(target: Date, now = new Date()): string {
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const startOfTarget = new Date(
-    target.getFullYear(),
-    target.getMonth(),
-    target.getDate(),
-  );
-  const dayDiff = Math.round((startOfTarget.getTime() - startOfToday.getTime()) / DAY_MS);
+/**
+ * Подпись к ближайшему эфиру: «Сегодня, 19:00», «Завтра, 18:30» и т.п.
+ * День и время показываются в поясе стримера (`America/Denver`, можно
+ * переопределить третьим аргументом) — так подпись совпадает с тем,
+ * что стример заполнил в расписании в MT.
+ */
+export function formatScheduledDate(
+  target: Date,
+  now = new Date(),
+  timeZone: string = STREAMER_TIMEZONE,
+): string {
+  const dayDiff =
+    zonedCalendarDayNumber(target, timeZone) - zonedCalendarDayNumber(now, timeZone);
   const time = new Intl.DateTimeFormat('ru-RU', {
     hour: '2-digit',
     minute: '2-digit',
+    timeZone,
   }).format(target);
 
   if (dayDiff === 0) return `Сегодня, ${time}`;
@@ -87,6 +101,7 @@ export function formatScheduledDate(target: Date, now = new Date()): string {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
+    timeZone,
   }).format(target);
 
   return `${date}, ${time}`;
