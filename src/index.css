@@ -184,10 +184,83 @@ body {
   animation: live-ring-pulse 2.4s ease-in-out infinite;
 }
 
+/* Главный экран: «дыхание» персонажа, пульсирующее свечение силуэта
+   и парящие светлячки атмосферного фона. */
+@keyframes hero-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.hero-character-breathe {
+  animation: hero-breathe 6s ease-in-out infinite;
+}
+
+@keyframes hero-glow-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.45))
+      drop-shadow(0 18px 34px rgba(99, 57, 246, 0.22));
+  }
+  50% {
+    filter: drop-shadow(0 0 30px rgba(139, 92, 246, 0.65))
+      drop-shadow(0 18px 40px rgba(99, 57, 246, 0.32));
+  }
+}
+
+.hero-character-glow {
+  animation: hero-glow-pulse 6s ease-in-out infinite;
+}
+
+@keyframes hero-glow-live-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 26px rgba(244, 63, 94, 0.6))
+      drop-shadow(0 0 44px rgba(232, 121, 249, 0.4));
+  }
+  50% {
+    filter: drop-shadow(0 0 44px rgba(244, 63, 94, 0.9))
+      drop-shadow(0 0 64px rgba(232, 121, 249, 0.6));
+  }
+}
+
+.hero-character-glow-live {
+  animation: hero-glow-live-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes hero-firefly-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.25;
+  }
+  to {
+    transform: translate3d(var(--drift-x, 12px), var(--drift-y, -26px), 0);
+    opacity: 0.85;
+  }
+}
+
+.hero-firefly {
+  position: absolute;
+  border-radius: 9999px;
+  animation: hero-firefly-drift var(--duration, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .live-badge,
   .live-banner-border,
-  .live-ring {
+  .live-ring,
+  .hero-character-breathe,
+  .hero-character-glow,
+  .hero-character-glow-live,
+  .hero-firefly {
     animation: none;
+  }
+
+  .hero-firefly {
+    opacity: 0.4;
   }
 }

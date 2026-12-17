@@ -27,7 +27,11 @@ export interface Profile {
   artPlaceholder: string;
   /** Путь к изображению аватара (публичная папка /art или импортированный ассет). */
   avatarImage: string;
-  /** Путь к основному арту 16:9. */
+  /**
+   * Медиа персонажа на главном экране: PNG/WebP/GIF/JPG рендерится `<img>`,
+   * `.webm`/`.mp4` — зацикленным `<video>` (см. `HeroCharacterMedia`).
+   * Лучше всего прозрачный PNG/WebP в полный рост.
+   */
   artImage: string;
 }
 

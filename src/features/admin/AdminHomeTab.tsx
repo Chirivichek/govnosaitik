@@ -137,7 +137,7 @@ export function AdminHomeTab({ draft, setDraft }: AdminHomeTabProps) {
             />
           </label>
           <label className="block">
-            <span className={labelClass}>Путь к арту 16:9</span>
+            <span className={labelClass}>Медиа персонажа (PNG/WebP/GIF или WebM/MP4)</span>
             <input
               value={draft.profile.artImage}
               onChange={(event) => setProfileField('artImage', event.target.value)}

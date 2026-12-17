@@ -1,23 +1,141 @@
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Radio, Twitch } from 'lucide-react';
+import { HeroCharacterMedia } from '../../components/HeroCharacterMedia';
 import { NextStreamCountdown } from '../../components/NextStreamCountdown';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { useTwitchLive } from '../../hooks/useTwitchLive';
+
+/**
+ * Главный экран: свободная асимметричная композиция в стиле витуберских
+ * сайтов — без «табличной» карточки вокруг арта.
+ *
+ * - Секция `min-h-[82vh]`, текст слева всегда выше по слою (`z-10`),
+ *   чтобы кнопки и таймер оставались кликабельными.
+ * - Персонаж справа: на десктопе `absolute bottom-0 right-0`, без
+ *   бордера и фона, может слегка выходить за край; на мобильных —
+ *   аккуратной колонкой под текстом, прозрачным силуэтом поверх свечения.
+ * - Медиа — `HeroCharacterMedia`: PNG/WebP/GIF/JPG или зацикленное
+ *   WebM/MP4 по расширению `profile.artImage`.
+ * - Эффекты: CSS-«дыхание» (±9px, 6s), пульсирующее неоновое свечение
+ *   (усилено в LIVE), размытые пятна и светлячки, лёгкий параллакс за
+ *   курсором на десктопе (отключается при `prefers-reduced-motion`).
+ */
+
+const FIREFLY_COLORS = ['#8b5cf6', '#22d3ee', '#e879f9'] as const;
+
+/** Детерминированные светлячки фона (не пересоздаются между рендерами). */
+const FIREFLIES = Array.from({ length: 16 }, (_, index) => {
+  const size = 3 + (index % 3) * 2;
+  return {
+    id: index,
+    style: {
+      left: `${(index * 61 + 7) % 100}%`,
+      top: `${(index * 37 + 9) % 88}%`,
+      width: size,
+      height: size,
+      backgroundColor: FIREFLY_COLORS[index % FIREFLY_COLORS.length],
+      boxShadow: `0 0 ${8 + size * 2}px ${FIREFLY_COLORS[index % FIREFLY_COLORS.length]}`,
+      '--drift-x': `${((index * 29) % 41) - 20}px`,
+      '--drift-y': `${-14 - ((index * 17) % 26)}px`,
+      '--duration': `${5 + (index % 5)}s`,
+      '--delay': `${-(index * 1.3)}s`,
+    } as CSSProperties,
+  };
+});
 
 export function HeroSection() {
   const { profile, socials } = useSiteContent().config;
   const { isLive } = useTwitchLive();
   const twitch = socials.find((s) => s.id === 'twitch');
 
-  return (
-    <section className="relative overflow-hidden pt-32 pb-20 sm:pt-36 lg:pt-44 lg:pb-28">
-      {/* Фоновое свечение */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-neon-violet/20 blur-[140px]" />
-      <div className="pointer-events-none absolute top-1/3 -right-40 h-96 w-96 rounded-full bg-neon-cyan/10 blur-[120px]" />
+  const characterRef = useRef<HTMLDivElement>(null);
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 lg:grid-cols-2 lg:gap-8">
-        {/* Текст и действия */}
-        <div className="flex flex-col items-start gap-6">
+  // Лёгкий параллакс за мышкой: только десктоп (pointer:fine + >=1024px)
+  // и только при включённых анимациях у пользователя.
+  useEffect(() => {
+    const element = characterRef.current;
+    if (!element) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    let frameId = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const apply = () => {
+      frameId = 0;
+      element.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+    };
+
+    const onMouseMove = (event: MouseEvent) => {
+      if (!window.matchMedia('(min-width: 1024px)').matches) {
+        if (element.style.transform) element.style.transform = '';
+        return;
+      }
+      const nx = (event.clientX / window.innerWidth - 0.5) * 2; // -1..1
+      const ny = (event.clientY / window.innerHeight - 0.5) * 2;
+      targetX = Math.round(nx * 10);
+      targetY = Math.round(ny * 7);
+      if (!frameId) frameId = window.requestAnimationFrame(apply);
+    };
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      if (frameId) window.cancelAnimationFrame(frameId);
+      element.style.transform = '';
+    };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-[82vh] flex-col justify-center overflow-hidden">
+      {/* Атмосферный фон: размытые неоновые пятна */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-neon-violet/20 blur-[140px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/3 -right-40 h-96 w-96 rounded-full bg-neon-cyan/10 blur-[120px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-48 -left-32 h-96 w-96 rounded-full bg-neon-fuchsia/[0.12] blur-[120px]"
+      />
+      {/* Светлячки на чистом CSS */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        {FIREFLIES.map((firefly) => (
+          <span key={firefly.id} className="hero-firefly" style={firefly.style} />
+        ))}
+      </div>
+
+      {/* Персонаж: на десктопе — свободно справа у нижнего края без рамки,
+          на мобильных — колонкой под текстом */}
+      <div
+        ref={characterRef}
+        className="pointer-events-none relative z-0 mx-auto mt-12 aspect-[5/4] w-full max-w-md px-4 [transition:transform_0.35s_ease-out] lg:absolute lg:right-40 lg:bottom-30 lg:mt-0 lg:-mr-10 lg:h-[92%] lg:aspect-auto lg:w-[52%] lg:max-w-[760px] lg:px-0"
+      >
+        <div className="hero-character-breathe relative h-full w-full">
+          <HeroCharacterMedia
+            src={profile.artImage}
+            alt={`${profile.nickname} — арт`}
+            fallbackTitle={profile.avatarPlaceholder}
+            fallbackSubtitle={profile.artPlaceholder}
+            className={isLive ? 'hero-character-glow-live' : 'hero-character-glow'}
+          />
+          {isLive && (
+            <span className="live-badge absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-3 py-1 text-[10px] font-bold tracking-[0.22em] text-white shadow-[0_0_26px_-4px_rgba(244,63,94,1)] lg:top-10 lg:left-10">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+              LIVE
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Текст и действия — всегда выше арта по слою */}
+      <div className="relative z-10 order-first mx-auto w-full max-w-6xl px-4 pt-32 pb-10 sm:pt-36 lg:pt-40 lg:pb-16">
+        <div className="flex max-w-xl flex-col items-start gap-6 lg:max-w-[540px]">
           <span className="rounded-full border border-neon-violet/40 bg-neon-violet/10 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-neon-fuchsia uppercase backdrop-blur">
             Виртуальный ликующий хаос
           </span>
@@ -59,52 +177,6 @@ export function HeroSection() {
           {/* Живой обратный отсчёт до ближайшего эфира (или LIVE-плашка) */}
           <div className="mt-1 w-full max-w-md">
             <NextStreamCountdown />
-          </div>
-        </div>
-
-        {/* Арт персонажа / placeholder */}
-        <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <div
-            className={[
-              'absolute -inset-8 rounded-[3rem] blur-2xl transition-colors duration-700',
-              isLive
-                ? 'bg-gradient-to-br from-rose-500/45 via-neon-fuchsia/20 to-neon-cyan/20'
-                : 'bg-gradient-to-br from-neon-violet/30 via-transparent to-neon-cyan/20',
-            ].join(' ')}
-          />
-          <div
-            className={[
-              'relative aspect-[16/9] animate-float rounded-3xl border bg-gradient-to-br from-neon-violet/30 via-void-800 to-neon-cyan/25 p-6 backdrop-blur-xl transition-colors duration-700 sm:rounded-[2rem]',
-              isLive
-                ? 'border-rose-400/70 shadow-[0_0_90px_-16px_rgba(244,63,94,0.9)]'
-                : 'border-neon-violet/30 shadow-[0_0_80px_-20px_rgba(139,92,246,0.7)]',
-            ].join(' ')}
-          >
-            {isLive && (
-              <>
-                <div
-                  aria-hidden="true"
-                  className="live-ring pointer-events-none absolute -inset-2 rounded-[inherit] border-2 border-rose-400/80"
-                />
-                <span className="absolute -top-3 left-5 z-10 inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-3 py-1 text-[10px] font-bold tracking-[0.22em] text-white shadow-[0_0_26px_-4px_rgba(244,63,94,1)]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                  LIVE
-                </span>
-              </>
-            )}
-
-            {profile.artImage ? (
-              <img
-                src={profile.artImage}
-                alt={`${profile.nickname} — арт`}
-                className="h-full w-full rounded-2xl object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-4 text-center">
-                <p className="text-2xl font-bold text-white sm:text-3xl">{profile.avatarPlaceholder}</p>
-                <p className="text-sm text-mist">{profile.artPlaceholder}</p>
-              </div>
-            )}
           </div>
         </div>
       </div>
