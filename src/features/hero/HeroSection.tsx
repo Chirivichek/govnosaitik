@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Radio, Twitch } from 'lucide-react';
+import { NextStreamCountdown } from '../../components/NextStreamCountdown';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { useTwitchLive } from '../../hooks/useTwitchLive';
 
@@ -54,6 +55,11 @@ export function HeroSection() {
               )}
             </div>
           )}
+
+          {/* Живой обратный отсчёт до ближайшего эфира (или LIVE-плашка) */}
+          <div className="mt-1 w-full max-w-md">
+            <NextStreamCountdown />
+          </div>
         </div>
 
         {/* Арт персонажа / placeholder */}

@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -18,6 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import { GlassCard } from '../../components/GlassCard';
+import { useNextStreamCountdown } from '../../components/NextStreamCountdown';
 import { useSiteContent } from '../../context/SiteContentContext';
 import { useTwitchLive } from '../../hooks/useTwitchLive';
 import {
@@ -25,11 +25,7 @@ import {
   type TwitchStats,
   type TwitchStatsCategory,
 } from '../../hooks/useTwitchStats';
-import {
-  formatCountdown,
-  formatScheduledDate,
-  getNextScheduledStream,
-} from '../../lib/nextStream';
+import { formatScheduledDate } from '../../lib/nextStream';
 
 interface TwitchStatsSectionProps {
   channel: string;
@@ -470,17 +466,8 @@ function NextStreamCard({
   isLive: boolean;
   uptime: string | null;
 }) {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(intervalId);
-  }, []);
-
-  const nextStream = useMemo(
-    () => getNextScheduledStream(schedule, now),
-    [now, schedule],
-  );
+  // Тикающий таймер живёт в общем хуке (тот же на главной в HeroSection).
+  const { now, nextStream, countdown } = useNextStreamCountdown(schedule, isLive, uptime);
 
   return (
     <StatCard
@@ -506,7 +493,7 @@ function NextStreamCard({
       ) : nextStream ? (
         <>
           <p className="font-mono text-3xl font-black tracking-tight text-white tabular-nums">
-            {formatCountdown(nextStream.startsAt, now)}
+            {countdown}
           </p>
           <p className="mt-1 text-xs font-semibold text-neon-cyan">
             {formatScheduledDate(nextStream.startsAt, now)}
