@@ -17,14 +17,14 @@ import {
 } from '../../lib/scheduleTime';
 
 /**
- * Расписание стримов. В конфиге время хранится в часовом поясе стримера
- * (Mountain Standard Time, `America/Phoenix` — UTC−7 круглый год без DST) —
- * зритель переключает отображение между MT / Киев (`Europe/Kyiv`) /
- * МСК (`Europe/Moscow`), выбор запоминается в `localStorage`. Слоты при
- * конвертации автоматически переезжают в карточку того дня недели,
- * на который приходятся в выбранном поясе (вт 20:00 MT → ср по Киеву),
- * с подписью исходного времени. DST целевых поясов учитывается через
- * `Intl` (см. `lib/scheduleTime.ts`).
+ * Расписание стримов. В конфиге время хранится в часовом поясе стримера,
+ * который в UI подписан MT (по IANA — `America/Regina`, фиксированные
+ * UTC−6 круглый год без DST) — зритель переключает отображение между
+ * MT / Киев (`Europe/Kyiv`) / МСК (`Europe/Moscow`), выбор запоминается
+ * в `localStorage`. Слоты при конвертации автоматически переезжают
+ * в карточку того дня недели, на который приходятся в выбранном поясе
+ * (вт 19:00 MT → ср по Киеву), с подписью исходного времени. DST целевых
+ * поясов учитывается через `Intl` (см. `lib/scheduleTime.ts`).
  */
 
 const STORAGE_KEY = 'schedule-timezone';
@@ -88,13 +88,13 @@ export function ScheduleSection() {
           <p className="max-w-xl text-sm leading-relaxed text-mist">
             {timezone === 'mt' ? (
               <>
-                Время указано в часовом поясе стримера — Mountain Standard
-                Time (без перевода часов, UTC−7,{' '}
+                Время указано в часовом поясе стримера — MT
+                (без перевода часов, UTC−6,{' '}
                 <code className="text-neon-cyan">{STREAMER_TIMEZONE}</code>).
               </>
             ) : (
               <>
-                Пересчитано из Mountain Standard Time (UTC−7,{' '}
+                Пересчитано из MT (без перевода часов, UTC−6,{' '}
                 <code className="text-neon-cyan">{STREAMER_TIMEZONE}</code>) в «
                 {activeTimezone.label}». День недели подставлен автоматически —
                 вечерний эфир по MT может оказаться уже следующим днём у тебя.

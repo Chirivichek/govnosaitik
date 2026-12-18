@@ -2,26 +2,28 @@
  * Конвертация расписания стримов между часовыми поясами (без зависимостей,
  * только `Intl.DateTimeFormat`).
  *
- * Источник правды — часовой пояс стримера Mountain Standard Time
- * (`America/Phoenix`): круглый год UTC−7, без перевода часов (Аризона
- * не переходит на летнее время). В админке и в `site_content` время
- * хранится как `{ day, time: 'HH:MM' }` именно в этом поясе. Зритель
- * на сайте может переключить отображение на MT, Киев (`Europe/Kyiv`)
- * или Москву (`Europe/Moscow`); слот при этом автоматически переезжает
+ * Источник правды — часовой пояс стримера, который сам стример называет
+ * MT: фиксированные UTC−6 без перевода часов (IANA — `America/Regina`,
+ * эквивалент — `Etc/GMT+6`; подпись «MT» в UI сохраняем, как у стримера).
+ * В админке и в `site_content` время хранится как
+ * `{ day, time: 'HH:MM' }` именно в этом поясе. Зритель на сайте может
+ * переключить отображение на MT, Киев (`Europe/Kyiv`) или Москву
+ * (`Europe/Moscow`); слот при этом автоматически переезжает
  * в карточку нужного дня недели.
  *
  * Смещение считается для ближайшей будущей даты дня недели в поясе
- * стримера: сам стример всегда в UTC−7, а вот у Киева DST есть —
- * зимой вт 20:00 MT — это ср 05:00 по Киеву (разница +9 ч), летом —
- * ср 06:00 (+10 ч); до Москвы всегда +10 ч.
+ * стримера: сам стример всегда в UTC−6, а вот у Киева DST есть —
+ * зимой 19:00 MT — это 03:00 следующего дня по Киеву (разница +8 ч),
+ * летом — 04:00 (+9 ч); до Москвы всегда +9 ч.
  */
 
 /**
- * Часовой пояс стримера: Mountain Standard Time без DST — `America/Phoenix`
- * это MST круглый год (UTC−7), в отличие от `America/Denver`, где есть
- * летнее время. Расписание всегда задаётся в нём.
+ * Часовой пояс стримера: фиксированные UTC−6 без DST — `America/Regina`
+ * (эквивалент — `Etc/GMT+6`); в UI подписывается как MT, как его называет
+ * стример. Не путать с `America/Phoenix` (UTC−7) и `America/Denver`
+ * с летним временем. Расписание всегда задаётся в этой зоне.
  */
-export const STREAMER_TIMEZONE = 'America/Phoenix';
+export const STREAMER_TIMEZONE = 'America/Regina';
 
 export type ScheduleTimezoneKey = 'mt' | 'kyiv' | 'msk';
 
@@ -35,11 +37,13 @@ export interface ScheduleTimezoneInfo {
 }
 
 export const SCHEDULE_TIMEZONES: Record<ScheduleTimezoneKey, ScheduleTimezoneInfo> = {
+  // Ключ 'mt' — он же подпись: пояс стримера в UI всегда называется MT,
+  // хотя по IANA это фиксированные UTC−6 (`America/Regina`).
   mt: {
     key: 'mt',
     iana: STREAMER_TIMEZONE,
     shortLabel: 'MT',
-    label: 'Mountain Standard Time (MT, UTC−7)',
+    label: 'Mountain Time (MT, UTC−6, без перевода часов)',
   },
   kyiv: { key: 'kyiv', iana: 'Europe/Kyiv', shortLabel: 'Киев', label: 'Киев' },
   msk: { key: 'msk', iana: 'Europe/Moscow', shortLabel: 'МСК', label: 'Москва (МСК)' },
@@ -94,6 +98,7 @@ function zonedFormatter(timeZone: string): Intl.DateTimeFormat {
       minute: '2-digit',
       second: '2-digit',
       hourCycle: 'h23',
+      timeZoneName: 'shortOffset',
     });
     formatterCache.set(timeZone, formatter);
   }
@@ -125,11 +130,40 @@ export function getZonedParts(instant: Date, timeZone: string): ZoneParts {
 }
 
 /**
+ * Смещение часового пояса в минутах к востоку от UTC для конкретного
+ * момента — прямо из `Intl` (`timeZoneName: 'shortOffset'` →
+ * `GMT-06:00` / `GMT+02:00`). Декабрь: `America/Regina` даёт −360
+ * (UTC−6, круглый год), `Europe/Kyiv` — +120 (UTC+2),
+ * `Europe/Moscow` — +180 (UTC+3).
+ */
+export function getTimezoneOffsetMinutes(
+  instant: Date | number,
+  timeZone: string,
+): number {
+  const date = instant instanceof Date ? instant : new Date(instant);
+  const parts = zonedFormatter(timeZone).formatToParts(date);
+  const tzPart = parts.find((part) => part.type === 'timeZoneName')?.value ?? '';
+
+  // Форматы shortOffset: "GMT-07:00", "GMT+02:00", "GMT-7", просто "GMT".
+  const match = tzPart.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?/i);
+  if (!match) return 0;
+
+  const sign = match[1] === '-' ? -1 : 1;
+  const totalSeconds =
+    Number(match[2]) * 3600 + Number(match[3] ?? 0) * 60 + Number(match[4] ?? 0);
+  return (sign * totalSeconds) / 60;
+}
+
+/**
  * Переводит wall-time (`YYYY-MM-DD HH:MM`) в конкретном поясе в UTC-millis.
- * Итеративный метод по офсету из `Intl`: угадываем UTC, снимаем офсет
- * пояса в этой точке, уточняем — так DST учитывается автоматически.
- * Для неоднозначного/несуществующего локального времени (переходы часов
- * в районе 02:00) берётся последняя итерация — расписание вечером не страдает.
+ *
+ * Смещение берётся через `Intl` с `timeZoneName: 'shortOffset'`
+ * (`getTimezoneOffsetMinutes` выше) для конкретной даты слота и
+ * применяется ровно один раз: `utc = wallAsUtc − offset`. Первая
+ * оценка делается в точке wall-time, вторая — в уже исправленном
+ * инстанте, чтобы корректно пересечь границу DST; каждая итерация
+ * заново считает от исходного wall-time, а не накапливает смещение.
+ * Локализованные строки в `Date` не парсятся никогда.
  */
 export function zonedWallTimeToUtc(
   year: number,
@@ -140,25 +174,15 @@ export function zonedWallTimeToUtc(
   timeZone: string,
 ): number {
   const wallAsUtc = Date.UTC(year, month - 1, day, hours, minutes, 0);
-  let utcGuess = wallAsUtc;
 
-  for (let iteration = 0; iteration < 3; iteration += 1) {
-    const parts = getZonedParts(new Date(utcGuess), timeZone);
-    const partsAsUtc = Date.UTC(
-      parts.year,
-      parts.month - 1,
-      parts.day,
-      parts.hour,
-      parts.minute,
-      parts.second,
-    );
-    const offset = partsAsUtc - utcGuess;
-    const nextGuess = wallAsUtc - offset;
-    if (nextGuess === utcGuess) break;
-    utcGuess = nextGuess;
+  let utc = wallAsUtc - getTimezoneOffsetMinutes(wallAsUtc, timeZone) * 60_000;
+  for (let iteration = 0; iteration < 2; iteration += 1) {
+    const refined = wallAsUtc - getTimezoneOffsetMinutes(utc, timeZone) * 60_000;
+    if (refined === utc) break;
+    utc = refined;
   }
 
-  return utcGuess;
+  return utc;
 }
 
 /** Разбирает `HH:MM`; `—`, пустая строка и мусор → `null`. */
@@ -225,9 +249,9 @@ export function resolveTimezone(target: ScheduleTimezoneKey | string): string {
 
 /**
  * Ближайшее будущее наступление слота в поясе стримера как UTC-millis:
- * сегодняшняя дата в `America/Phoenix` + сдвиг до нужного дня недели;
+ * сегодняшняя дата в `America/Regina` + сдвиг до нужного дня недели;
  * если это время сегодня уже прошло — тот же день недели через неделю.
- * Пояс стримера фиксирован в UTC−7, поэтому момент старта от сезона не зависит.
+ * Пояс стримера фиксирован в UTC−6, поэтому момент старта от сезона не зависит.
  */
 export function nextOccurrenceUtc(
   day: string,
@@ -347,8 +371,8 @@ export function convertScheduleEntry(
 
 /**
  * Подпись исходного слота для плашки при сдвиге дня:
- * `по МТ: вт 20:00`.
+ * `по MT: вт 19:00`.
  */
 export function formatOriginalSlotHint(converted: ConvertedScheduleSlot): string {
-  return `по МТ: ${weekdayShortLabel(converted.originalDay)} ${converted.originalTime}`;
+  return `по MT: ${weekdayShortLabel(converted.originalDay)} ${converted.originalTime}`;
 }

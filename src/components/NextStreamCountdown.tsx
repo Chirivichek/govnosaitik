@@ -17,8 +17,8 @@ import {
 
 /**
  * Живой обратный отсчёт до следующего стрима: тикающий таймер (1 секунда),
- * ближайший `planned`-слот из `lib/nextStream` (время в Mountain Standard
- * Time стримера, `America/Phoenix`, UTC−7 без DST) и LIVE-статус из `useTwitchLive`.
+ * ближайший `planned`-слот из `lib/nextStream` (время стримера в MT —
+ * фиксированные UTC−6, `America/Regina`) и LIVE-статус из `useTwitchLive`.
  *
  * Используется и компактной плашкой на главной (`HeroSection`), и карточкой
  * «Пульс канала» на `/analytics` (`TwitchStatsSection`) — логика тиканья
@@ -68,16 +68,16 @@ export function useNextStreamCountdown(
   };
 }
 
-/** Компактная подпись старта в MT: «Сегодня · 20:00 МТ», «вт · 20:00 МТ». */
+/** Компактная подпись старта в MT: «Сегодня · 19:00 MT», «вт · 19:00 MT». */
 function formatStartLabel(nextStream: ScheduledStream, now: Date): string {
   const dayDiff =
     zonedCalendarDayNumber(nextStream.startsAt, STREAMER_TIMEZONE) -
     zonedCalendarDayNumber(now, STREAMER_TIMEZONE);
   const time = nextStream.entry.time;
 
-  if (dayDiff === 0) return `Сегодня · ${time} МТ`;
-  if (dayDiff === 1) return `Завтра · ${time} МТ`;
-  return `${weekdayShortLabel(nextStream.entry.day)} · ${time} МТ`;
+  if (dayDiff === 0) return `Сегодня · ${time} MT`;
+  if (dayDiff === 1) return `Завтра · ${time} MT`;
+  return `${weekdayShortLabel(nextStream.entry.day)} · ${time} MT`;
 }
 
 export interface NextStreamCountdownProps {

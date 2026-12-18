@@ -176,10 +176,10 @@ export function StreamPage() {
         </div>
       </section>
 
-      {/* Живая статистика канала («Пульс») переехала на /analytics. */}
-      <TwitchMediaShowcase channel={channel} />
-
+      {/* Расписание — сразу под плеером; «Пульс» статистики живёт на /analytics. */}
       <ScheduleSection />
+
+      <TwitchMediaShowcase channel={channel} />
     </>
   );
 }
