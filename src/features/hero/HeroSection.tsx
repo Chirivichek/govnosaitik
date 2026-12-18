@@ -89,7 +89,7 @@ export function HeroSection() {
   }, []);
 
   return (
-    <section className="relative flex min-h-[82vh] flex-col justify-center overflow-hidden">
+    <section className="relative flex min-h-[82vh] flex-col justify-center overflow-x-clip">
       {/* Атмосферный фон: размытые неоновые пятна */}
       <div
         aria-hidden="true"
@@ -114,8 +114,9 @@ export function HeroSection() {
           на мобильных — колонкой под текстом */}
       <div
         ref={characterRef}
-        className="pointer-events-none relative z-0 mx-auto mt-12 aspect-[5/4] w-full max-w-md px-4 [transition:transform_0.35s_ease-out] lg:absolute lg:right-40 lg:bottom-30 lg:mt-0 lg:-mr-10 lg:h-[92%] lg:aspect-auto lg:w-[52%] lg:max-w-[760px] lg:px-0"
+        className="pointer-events-none relative z-0 mx-auto mt-6 aspect-[5/4] w-full max-w-md px-4 [transition:transform_0.35s_ease-out] lg:absolute lg:right-40 lg:bottom-30 lg:mt-0 lg:-mr-10 lg:h-[92%] lg:aspect-auto lg:w-[52%] lg:max-w-[760px] lg:px-0"
       >
+
         <div className="hero-character-breathe relative h-full w-full">
           <HeroCharacterMedia
             src={profile.artImage}
