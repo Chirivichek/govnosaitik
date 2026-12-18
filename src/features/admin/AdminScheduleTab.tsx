@@ -20,9 +20,9 @@ export function AdminScheduleTab({ schedule, onChange }: AdminScheduleTabProps) 
     <GlassCard>
       <h2 className="mb-2 text-xl font-bold text-white">Расписание стримов</h2>
       <p className="mb-3 rounded-xl border border-neon-cyan/30 bg-neon-cyan/[0.06] px-4 py-3 text-sm leading-relaxed text-cyan-100/90">
-        Время указывается в часовом поясе стримера — Mountain Time
-        (America/Denver). На сайте зрители смогут переключить его на Киев или
-        МСК.
+        Время указывается в часовом поясе стримера — Mountain Standard Time
+        (без перевода часов, UTC-7). На сайте зрители смогут переключить его
+        на Киев или МСК.
       </p>
       <p className="mb-5 text-sm text-mist">
         Для выходного дня выберите статус «Офлайн» — карточка будет стилизована

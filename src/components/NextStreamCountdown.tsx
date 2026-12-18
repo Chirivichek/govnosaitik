@@ -17,8 +17,8 @@ import {
 
 /**
  * Живой обратный отсчёт до следующего стрима: тикающий таймер (1 секунда),
- * ближайший `planned`-слот из `lib/nextStream` (время в Mountain Time,
- * `America/Denver`, с учётом DST) и LIVE-статус из `useTwitchLive`.
+ * ближайший `planned`-слот из `lib/nextStream` (время в Mountain Standard
+ * Time стримера, `America/Phoenix`, UTC−7 без DST) и LIVE-статус из `useTwitchLive`.
  *
  * Используется и компактной плашкой на главной (`HeroSection`), и карточкой
  * «Пульс канала» на `/analytics` (`TwitchStatsSection`) — логика тиканья

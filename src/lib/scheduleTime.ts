@@ -2,20 +2,26 @@
  * Конвертация расписания стримов между часовыми поясами (без зависимостей,
  * только `Intl.DateTimeFormat`).
  *
- * Источник правды — часовой пояс стримера Mountain Time (`America/Denver`):
- * в админке и в `site_content` время хранится как `{ day, time: 'HH:MM' }`
- * именно в MT. Зритель на сайте может переключить отображение на MT,
- * Киев (`Europe/Kyiv`) или Москву (`Europe/Moscow`); слот при этом
- * автоматически переезжает в карточку нужного дня недели.
+ * Источник правды — часовой пояс стримера Mountain Standard Time
+ * (`America/Phoenix`): круглый год UTC−7, без перевода часов (Аризона
+ * не переходит на летнее время). В админке и в `site_content` время
+ * хранится как `{ day, time: 'HH:MM' }` именно в этом поясе. Зритель
+ * на сайте может переключить отображение на MT, Киев (`Europe/Kyiv`)
+ * или Москву (`Europe/Moscow`); слот при этом автоматически переезжает
+ * в карточку нужного дня недели.
  *
- * Ключевой момент — DST: смещение считается не «среднее по году», а для
- * ближайшей будущей даты этого дня недели в `America/Denver`, поэтому
- * летнее/зимнее время подхватывается само (вт 20:00 MT — это ср 05:00
- * по Киеву зимой и летом, но ср 04:00 в мартовские «ножницы» DST).
+ * Смещение считается для ближайшей будущей даты дня недели в поясе
+ * стримера: сам стример всегда в UTC−7, а вот у Киева DST есть —
+ * зимой вт 20:00 MT — это ср 05:00 по Киеву (разница +9 ч), летом —
+ * ср 06:00 (+10 ч); до Москвы всегда +10 ч.
  */
 
-/** Часовой пояс стримера: расписание всегда задаётся в нём. */
-export const STREAMER_TIMEZONE = 'America/Denver';
+/**
+ * Часовой пояс стримера: Mountain Standard Time без DST — `America/Phoenix`
+ * это MST круглый год (UTC−7), в отличие от `America/Denver`, где есть
+ * летнее время. Расписание всегда задаётся в нём.
+ */
+export const STREAMER_TIMEZONE = 'America/Phoenix';
 
 export type ScheduleTimezoneKey = 'mt' | 'kyiv' | 'msk';
 
@@ -29,7 +35,12 @@ export interface ScheduleTimezoneInfo {
 }
 
 export const SCHEDULE_TIMEZONES: Record<ScheduleTimezoneKey, ScheduleTimezoneInfo> = {
-  mt: { key: 'mt', iana: 'America/Denver', shortLabel: 'MT', label: 'Горное время (MT)' },
+  mt: {
+    key: 'mt',
+    iana: STREAMER_TIMEZONE,
+    shortLabel: 'MT',
+    label: 'Mountain Standard Time (MT, UTC−7)',
+  },
   kyiv: { key: 'kyiv', iana: 'Europe/Kyiv', shortLabel: 'Киев', label: 'Киев' },
   msk: { key: 'msk', iana: 'Europe/Moscow', shortLabel: 'МСК', label: 'Москва (МСК)' },
 };
@@ -214,9 +225,9 @@ export function resolveTimezone(target: ScheduleTimezoneKey | string): string {
 
 /**
  * Ближайшее будущее наступление слота в поясе стримера как UTC-millis:
- * сегодняшняя дата в `America/Denver` + сдвиг до нужного дня недели;
+ * сегодняшняя дата в `America/Phoenix` + сдвиг до нужного дня недели;
  * если это время сегодня уже прошло — тот же день недели через неделю.
- * Именно на этой дате `Intl` и решает, DST сейчас или нет.
+ * Пояс стримера фиксирован в UTC−7, поэтому момент старта от сезона не зависит.
  */
 export function nextOccurrenceUtc(
   day: string,
